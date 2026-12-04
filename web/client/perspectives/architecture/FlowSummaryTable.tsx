@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import type { Blueprint } from "@/api/types";
 import { cn } from "@/lib/utils";
 import type { SelectedEntity } from "@/stores/workbench-store";
-import type { StudioFlowNode } from "./graph-mapper";
+import { isBranchFlowNode, sortFlowSummaryNodes, type StudioFlowNode } from "./graph-mapper";
 
 interface FlowSummaryTableProps {
   blueprint: Blueprint;
@@ -15,19 +15,9 @@ interface FlowSummaryTableProps {
   onOpenHarness: () => void;
 }
 
-function getRowRank(node: StudioFlowNode): number {
-  const variant = node.data.cardVariant;
-  const badge = node.data.stepBadge ?? "";
-  if (variant === "flowchart_skill") return 0;
-  if (variant === "flowchart_harness") return 2;
-  if (variant === "flowchart_delivery") return 3;
-  if (badge.startsWith("支线")) return 4;
-  return 1;
-}
-
+/** 支线判定与行序统一由 graph-mapper 提供，避免与流程图布局各算一套。 */
 function getToneClasses(node: StudioFlowNode): { badge: string; label: string; dot: string } {
   const variant = node.data.cardVariant;
-  const badge = node.data.stepBadge ?? "";
   if (variant === "flowchart_skill") {
     return {
       badge: "bg-emerald-600 text-white",
@@ -49,7 +39,7 @@ function getToneClasses(node: StudioFlowNode): { badge: string; label: string; d
       dot: "bg-blue-600",
     };
   }
-  if (badge.startsWith("支线")) {
+  if (isBranchFlowNode(node)) {
     return {
       badge: "bg-slate-600/12 text-slate-700 dark:text-slate-300",
       label: "独立支线",
@@ -76,13 +66,7 @@ export function FlowSummaryTable({
   onOpenHarness,
 }: FlowSummaryTableProps) {
   const rows = useMemo(() => {
-    const flowOnly = nodes.filter((n) => n.data.groupZone === "flow" || !n.data.groupZone);
-    return [...flowOnly].sort((a, b) => {
-      const ra = getRowRank(a);
-      const rb = getRowRank(b);
-      if (ra !== rb) return ra - rb;
-      return (a.data.stepBadge ?? a.data.label).localeCompare(b.data.stepBadge ?? b.data.label, "zh-CN");
-    });
+    return sortFlowSummaryNodes(nodes);
   }, [nodes]);
 
   const nodeById = useMemo(() => new Map(rows.map((n) => [n.id, n])), [rows]);
@@ -159,7 +143,7 @@ export function FlowSummaryTable({
                   const tone = getToneClasses(node);
                   const outEdges = edgesBySource.get(node.id) ?? [];
                   const isSelected = selectedEntity?.id === node.id;
-                  const isBranch = getRowRank(node) === 4;
+                  const isBranch = isBranchFlowNode(node);
 
                   return (
                     <tr

@@ -36,6 +36,10 @@ export interface StudioNodeData extends Record<string, unknown> {
   entityId: string;
   blueprintPath: string;
   groupZone?: "flow" | "deps";
+  /** 主路线 / 支线归属，供一览表与排序消费，避免靠 stepBadge 文案前缀反推。 */
+  routeRole?: "mainline" | "branch";
+  /** 主路线用 stage_order，支线用 branch_order；缺省时按卡片类型兜底。 */
+  routeOrder?: number;
   handleDirection?: "RIGHT" | "DOWN";
   inlineRefs?: InlineRefChip[];
   expandInlineRefs?: boolean;
@@ -57,6 +61,41 @@ export interface StudioNodeData extends Record<string, unknown> {
 }
 
 export type StudioFlowNode = Node<StudioNodeData, "studioNode">;
+
+/** 支线判定：优先读结构化的 `routeRole`，仅在老蓝图缺失该字段时回退到角标文案前缀。 */
+export function isBranchFlowNode(node: StudioFlowNode): boolean {
+  if (node.data.routeRole) return node.data.routeRole === "branch";
+  return (node.data.stepBadge ?? "").startsWith("支线");
+}
+
+function fallbackRowOrder(node: StudioFlowNode): number {
+  const variant = node.data.cardVariant;
+  if (variant === "flowchart_skill") return -1;
+  if (variant === "flowchart_harness") return 90;
+  if (variant === "flowchart_delivery") return 91;
+  return 50;
+}
+
+function rowOrder(node: StudioFlowNode): number {
+  return typeof node.data.routeOrder === "number" ? node.data.routeOrder : fallbackRowOrder(node);
+}
+
+/**
+ * 一览表行序：支线恒排在主线之后（主线末阶段不会被自定义角标的旁路插队），
+ * 同组内按 `routeOrder`（stage_order / branch_order）升序，最后按角标文案兜底。
+ */
+export function sortFlowSummaryNodes(nodes: StudioFlowNode[]): StudioFlowNode[] {
+  const flowOnly = nodes.filter((n) => n.data.groupZone === "flow" || !n.data.groupZone);
+  return [...flowOnly].sort((a, b) => {
+    const ga = isBranchFlowNode(a) ? 1 : 0;
+    const gb = isBranchFlowNode(b) ? 1 : 0;
+    if (ga !== gb) return ga - gb;
+    const oa = rowOrder(a);
+    const ob = rowOrder(b);
+    if (oa !== ob) return oa - ob;
+    return (a.data.stepBadge ?? a.data.label).localeCompare(b.data.stepBadge ?? b.data.label, "zh-CN");
+  });
+}
 
 const elk = new ELK();
 
@@ -282,6 +321,8 @@ function buildOverallFlowchart(params: {
         entityId: entrySkill.id,
         blueprintPath: entryBpPath,
         groupZone: "flow",
+        routeRole: "mainline",
+        routeOrder: -1,
         inlineRefs: triageRefs.inlineRefs,
         relatedIds: entryRelated,
         stepBadge: "01 · 技能入口与分流",
@@ -345,6 +386,8 @@ function buildOverallFlowchart(params: {
           entityId: flow.id,
           blueprintPath: bpPath,
           groupZone: "flow",
+          routeRole: isMain ? "mainline" : "branch",
+          routeOrder: isMain ? (stageOrder ?? 50) : (branchOrder ?? 50),
           inlineRefs: refs.inlineRefs,
           relatedIds: refs.relatedIds,
           stepBadge:
@@ -403,6 +446,8 @@ function buildOverallFlowchart(params: {
           entityId: reviewFlow.id,
           blueprintPath: bpPath,
           groupZone: "flow",
+          routeRole: "mainline",
+          routeOrder: 90,
           inlineRefs: refs.inlineRefs,
           relatedIds: refs.relatedIds,
           stepBadge: customBadge ?? "终检 · Harness 护栏",
@@ -430,6 +475,8 @@ function buildOverallFlowchart(params: {
           entityId: "budget_and_recovery",
           blueprintPath: "$.harness_policy_matrix.budget_and_recovery",
           groupZone: "flow",
+          routeRole: "mainline",
+          routeOrder: 90,
           stepBadge: "终检 · Harness 护栏",
           kindLabel: "工程护栏与体检",
           label: "Harness 规范体检与安全边界",
@@ -461,6 +508,8 @@ function buildOverallFlowchart(params: {
           entityId: deliveryFlow.id,
           blueprintPath: bpPath,
           groupZone: "flow",
+          routeRole: "mainline",
+          routeOrder: 91,
           inlineRefs: refs.inlineRefs,
           relatedIds: refs.relatedIds,
           stepBadge: customBadge ?? "交付 · 清理与收尾",

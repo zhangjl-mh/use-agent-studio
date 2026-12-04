@@ -69,3 +69,14 @@
 
 因此轻量级 Skill **优先控制在 `4` 列以内**；确有必要到 `5` 列时，须把卡片正文压到一句话（`summary_zh ≤ 40` 字），并在交付汇报中说明「宽屏 `1920px+` 方可获得最佳字号」。
 
+
+
+## 7. 一览表行序：主线恒在支线之前
+
+[FlowSummaryTable.tsx](../web/client/perspectives/architecture/FlowSummaryTable.tsx) 的行序 MUST 由 [graph-mapper.ts](../web/client/perspectives/architecture/graph-mapper.ts) 的 `sortFlowSummaryNodes` 统一给出，禁止在组件内另算一套：
+
+- 节点数据 MUST 携带结构化 `routeRole: "mainline" | "branch"` 与 `routeOrder`（主线取 `stage_order`，支线取 `branch_order`，入口 `-1`、终检 `90`、交付 `91` 兜底）；
+- 排序 MUST 先按 `routeRole` 分组（主线全序列在前、支线在后），再按 `routeOrder` 升序；
+- **NEVER 用 `stepBadge.startsWith("支线")` 判定支线**——一旦用户自定义角标（如「旁路 · 事实自查」），就会被误判为主线并插队到主线末阶段（`05 · 共识门禁`）之前，且角标配色也会误用「核心主线」紫色。该前缀判断仅作为老蓝图缺 `routeRole` 时的兼容回退。
+
+回归用例：[flow-summary-order.test.ts](../web/tests/flow-summary-order.test.ts)（主线序 / 结构化判定 / 旧角标回退 三条）。

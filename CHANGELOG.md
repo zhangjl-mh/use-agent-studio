@@ -3,8 +3,9 @@
 ## 0.3.5 - 2026-12-04
 
 - **补齐对外门面**：新增根目录 [README.md](README.md)（痛点对比、30 秒 Demo、五个核心能力、命令速查、宿主接入、边界取舍）与 [LICENSE](LICENSE)（MIT），使陌生访客进入仓库首页即可判断"这是什么、值不值得 Star"。两者均不在 `skill-hygiene-check.mjs` 的 `forbiddenRootEntries` 内，不影响结构自检。
-- **真实截图入库**：新增 `docs/assets/`（`flow-grilling.png` 主线流程图、`flow-table.png` 全流程一览表、`vertical-loop.png` 竖向闭环局部、`harness-audit.png` 5 层体检），全部由 `serve` 实际渲染后截取，用以替代此前"仓库内一张图都没有"的状态；主图选用 `grilling` 蓝图（5 主线 + 1 旁路），比 `sample-harness-agent`（3 卡片、英文内容）更能体现单线可读性。
-- **已知待修（本次未动代码）**：一览表行序把旁路「事实自查」排在 `05 · 共识门禁` 之前，主线末阶段被支线插队，需在 `FlowSummaryTable` 排序时按 `route_role` 稳定置后支线。
+- **真实截图与演示动图入库**：新增 `docs/assets/`（`flow-grilling.png` 主线流程图、`flow-table.png` 全流程一览表、`vertical-loop.png` 竖向闭环局部、`harness-audit.png` 5 层体检、`demo.gif` 9 秒演示：流程图 → 一览表 → 5 层体检），全部由 `serve` 实际渲染后截取；主图选用 `grilling` 蓝图（5 主线 + 1 旁路），比 `sample-harness-agent`（3 卡片、英文内容）更能体现单线可读性。
+- **修复一览表行序被支线插队**：根因是支线判定依赖 `stepBadge.startsWith("支线")`，用户自定义角标（如「旁路 · 事实自查」）即可绕过，导致支线排到主线末阶段（`05 · 共识门禁`）之前、配色也误用「核心主线」紫色。现由 [graph-mapper.ts](web/client/perspectives/architecture/graph-mapper.ts) 统一产出结构化 `routeRole` / `routeOrder`（入口 `-1`、主线取 `stage_order`、终检 `90`、交付 `91`、支线取 `branch_order`），并新增导出 `sortFlowSummaryNodes` / `isBranchFlowNode` 供一览表复用；角标前缀仅作老蓝图兼容回退。
+- **沉淀与回归**：[flowchart-design.md](references/flowchart-design.md) 新增 §7「一览表行序：主线恒在支线之前」；新增 [flow-summary-order.test.ts](web/tests/flow-summary-order.test.ts) 3 条用例（主线序 / 结构化判定 / 旧角标回退），全套 9 文件 28 用例通过，`typecheck` 与 `build` 均绿。
 
 ## 0.3.4 - 2026-12-04
 
