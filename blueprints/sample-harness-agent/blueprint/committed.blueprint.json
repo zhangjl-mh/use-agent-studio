@@ -1,0 +1,229 @@
+{
+  "schema_version": "2.0.0",
+  "revision_id": "rev_0001",
+  "target_paradigm": "skill-harness-native",
+  "topology": {
+    "agents": [
+      {
+        "id": "agent_main",
+        "name": "runSamplePlan",
+        "kind": "autonomous_loop",
+        "model_profile": "default",
+        "skill_refs": [
+          "skill_codebase_survey"
+        ],
+        "tool_refs": [
+          "tool_shell",
+          "tool_search"
+        ],
+        "subagent_refs": [],
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "entry_file": "src/agent.ts"
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "skill_codebase_survey",
+        "name": "codebase-survey",
+        "description": "Survey repository structure before planning edits",
+        "trigger_mode": "progressive_disclosure",
+        "trigger_condition": "Load on demand from description match",
+        "allowed_tools": [
+          "read_file",
+          "grep_search"
+        ],
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "skill_layer": "workspace_skills",
+          "has_governance_yaml": false,
+          "has_openai_yaml": false
+        }
+      }
+    ],
+    "tools": [
+      {
+        "id": "tool_shell",
+        "name": "tool_shell",
+        "kind": "builtin",
+        "description": "Configured in config/mcp-policy.json",
+        "provenance": "code_confirmed",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "tool_search",
+        "name": "tool_search",
+        "kind": "builtin",
+        "description": "Configured in config/mcp-policy.json",
+        "provenance": "code_confirmed",
+        "unknown_extensions": {}
+      }
+    ],
+    "subflows": [],
+    "edges": []
+  },
+  "state_context_contract": {
+    "shared_state_fields": [],
+    "context_boundaries": [
+      {
+        "target_id": "agent_main",
+        "inherits_parent_history": false,
+        "visible_skills": [
+          "skill_codebase_survey"
+        ],
+        "injected_artifacts": [],
+        "unknown_extensions": {}
+      }
+    ]
+  },
+  "harness_policy_matrix": {
+    "tool_permissions": [
+      {
+        "id": "perm_tool_shell",
+        "subject_id": "agent_main",
+        "tool_id": "tool_shell",
+        "access": "allow_with_approval",
+        "guardrail_tier": "hitl_confirm",
+        "risk_level": "high",
+        "timeout_ms": 30000,
+        "unknown_extensions": {}
+      },
+      {
+        "id": "perm_tool_search",
+        "subject_id": "agent_main",
+        "tool_id": "tool_search",
+        "access": "allow",
+        "guardrail_tier": "auto_allow",
+        "risk_level": "low",
+        "timeout_ms": 10000,
+        "unknown_extensions": {}
+      }
+    ],
+    "sandbox_policies": [
+      {
+        "id": "sbx_default",
+        "subject_id": "agent_main",
+        "fs_write_roots": [
+          "./src",
+          "./tests"
+        ],
+        "fs_read_roots": [
+          "./"
+        ],
+        "network_mode": "disabled",
+        "allowed_domains": [],
+        "env_passthrough": [],
+        "unknown_extensions": {}
+      }
+    ],
+    "hooks": [
+      {
+        "id": "hook_validatePathGuard",
+        "event": "pre_tool_use",
+        "matcher": "*",
+        "action": "validatePathGuard",
+        "enabled": true,
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "source_dir": "src/hooks"
+        }
+      }
+    ],
+    "budget_and_recovery": {
+      "max_turns": 25,
+      "max_retries": 2,
+      "checkpoint_strategy": "per_subflow_end",
+      "fallback_behavior": "halt_and_report",
+      "unknown_extensions": {}
+    }
+  },
+  "harness_engineering": {
+    "overall_score": 70,
+    "qualified_count": 3,
+    "layers_inventory": {
+      "entry_specs": [],
+      "rules": [],
+      "skills": [
+        "skills/codebase-survey/SKILL.md"
+      ],
+      "hooks": [
+        "src/hooks/path-guard.ts"
+      ],
+      "evals": [
+        "tests/agent.test.mjs"
+      ],
+      "extended_docs": [],
+      "state_files": []
+    },
+    "instruction_specs": [],
+    "guardrail_tiers": {
+      "auto_allow": [
+        "tool_search"
+      ],
+      "hitl_confirm": [
+        "tool_shell"
+      ],
+      "hard_block": []
+    },
+    "conformity_rubric": [
+      {
+        "dimension": "docs_spec",
+        "label": "规范文档 (低熵与分层披露)",
+        "status": "unqualified",
+        "evidence": [],
+        "anti_patterns": [
+          "缺少根目录 AGENTS.md / CLAUDE.md / SKILL.md 入口契约"
+        ],
+        "recommendation": "新增或精简根目录 AGENTS.md (<=150 行)，下沉细则至 .agent/rules/ 与 docs/agent/。"
+      },
+      {
+        "dimension": "deterministic_enforcement",
+        "label": "约束手段 (确定性优先)",
+        "status": "qualified",
+        "evidence": [
+          "src/hooks/path-guard.ts"
+        ],
+        "anti_patterns": [],
+        "recommendation": "已通过静态检查、类型校验与独立 Guard 钩子实现硬拦截。"
+      },
+      {
+        "dimension": "completion_criteria",
+        "label": "完成标准 (验收闭环与熔断)",
+        "status": "qualified",
+        "evidence": [
+          "package.json:test",
+          "tests/agent.test.mjs",
+          "max_retries=2, fallback=halt_and_report"
+        ],
+        "anti_patterns": [],
+        "recommendation": "任务绑定可执行校验信号，且具备失败重试上限与人工接管(HITL)熔断。"
+      },
+      {
+        "dimension": "long_task_management",
+        "label": "长任务管理 (上下文隔离与状态外置)",
+        "status": "partial",
+        "evidence": [
+          "context_boundaries=1, max_turns=25"
+        ],
+        "anti_patterns": [
+          "缺少 PROGRESS.md / manifest 等外部状态持久化载体"
+        ],
+        "recommendation": "配置 Subagent 隔离高噪操作，并将阶段进度写入 PROGRESS.md 或状态看板 JSON。"
+      },
+      {
+        "dimension": "evolution_mechanism",
+        "label": "演进方式 (错题沉淀为 Rule/Hook/Eval)",
+        "status": "qualified",
+        "evidence": [
+          "tests/agent.test.mjs",
+          "src/hooks/path-guard.ts"
+        ],
+        "anti_patterns": [],
+        "recommendation": "已建立回归 Eval 与 Rule/Hook 防退化演进闭环。"
+      }
+    ],
+    "unknown_extensions": {}
+  },
+  "unknown_extensions": {}
+}

@@ -1,0 +1,609 @@
+{
+  "schema_version": "2.0.0",
+  "revision_id": "rev_0001",
+  "target_paradigm": "skill-harness-native",
+  "topology": {
+    "agents": [
+      {
+        "id": "agent_host_router",
+        "name": "需求路由 (HostRouter)",
+        "kind": "router",
+        "model_profile": "宿主默认模型",
+        "system_prompt_summary": "加载 SKILL.md，判断用户要做表情包海报还是写文案/提示词；受众或商业目标不清时只追问 1 句并给默认版。",
+        "skill_refs": [
+          "skill_use_littlecool_and_xingxing"
+        ],
+        "tool_refs": [
+          "tool_reference_assets"
+        ],
+        "subagent_refs": [
+          "agent_ip_creator"
+        ],
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "SKILL.md",
+            "agents/openai.yaml"
+          ]
+        }
+      },
+      {
+        "id": "agent_ip_creator",
+        "name": "双猫主笔 (Creator)",
+        "kind": "autonomous_loop",
+        "model_profile": "宿主默认模型",
+        "system_prompt_summary": "选生活微场景与微动作，安排小小酷嘴硬照顾、星星主动接住并定星星眼色，完成文案、提示词或出图。",
+        "skill_refs": [
+          "skill_use_littlecool_and_xingxing"
+        ],
+        "tool_refs": [
+          "tool_reference_assets",
+          "tool_image_generator",
+          "tool_layout_qa",
+          "tool_image_cleaner"
+        ],
+        "subagent_refs": [],
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "SKILL.md",
+            "references/character-bible.md",
+            "references/visual-reference.md"
+          ]
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "skill_use_littlecool_and_xingxing",
+        "name": "use-littlecool-and-xingxing",
+        "description": "为双猫 IP 小小酷（Littlecool）与星星（Xingxing）创作温暖、人设一致的中文内容。用户要写小红书笔记、短视频钩子与脚本、文案、台词、剧情分集、活动创意、图片提示词，或其他以这两只猫为主角的社媒内容时使用。",
+        "trigger_mode": "progressive_disclosure",
+        "trigger_condition": "当用户围绕双猫 IP 小小酷与星星创作文案、分镜、提示词或表情包海报时按需加载",
+        "allowed_tools": [],
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "skill_layer": "root_skill",
+          "has_governance_yaml": true,
+          "has_openai_yaml": true,
+          "governance_status": "published",
+          "workflow_docs": [
+            "references/character-bible.md",
+            "references/visual-reference.md"
+          ],
+          "display_name_zh": "读双猫设定，选场景与动作",
+          "summary_zh": "加载小小酷(黑白)与星星(橘白)设定；缺关键背景追问1句给默认版，定微场景、双猫互动与星星眼色。"
+        }
+      }
+    ],
+    "tools": [
+      {
+        "id": "tool_reference_assets",
+        "name": "设定与参考图库",
+        "kind": "builtin",
+        "description": "读取 character-bible.md、visual-reference.md 与 assets/ 下的 2 张单猫主参考、3 张双人海报，并在交付后沉淀维护记录。",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "SKILL.md",
+            "references/character-bible.md",
+            "references/visual-reference.md"
+          ]
+        }
+      },
+      {
+        "id": "tool_image_generator",
+        "name": "图像生成服务",
+        "kind": "external_api",
+        "description": "由 governance.yaml 声明的图像生成能力：载入参考图生成 1:1 居中表情包与 4:5 竖屏、16:9 横屏海报。",
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "declared_in": "governance.yaml",
+          "yaml_path": "external_effects",
+          "external_effect": "模型生成服务（图像生成）"
+        }
+      },
+      {
+        "id": "tool_layout_qa",
+        "name": "7 项成稿自检",
+        "kind": "builtin",
+        "description": "核对双猫特征、行动细节、星星眼色一致、1:1 居中少留白及 4:5/16:9 未拉伸完备性。",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "SKILL.md",
+            "references/visual-reference.md"
+          ]
+        }
+      },
+      {
+        "id": "tool_image_cleaner",
+        "name": "无损去水印清理",
+        "kind": "external_api",
+        "description": "调用 use-image-cleaner 递归清理 AI 水印与元数据（禁裁剪/缩放/改比例/覆盖原图），结果写入独立目录。",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "SKILL.md"
+          ],
+          "external_skill": "use-image-cleaner"
+        }
+      }
+    ],
+    "subflows": [
+      {
+        "id": "subflow_triage",
+        "name": "读双猫设定，选场景与动作",
+        "kind": "conditional",
+        "steps": [
+          {
+            "id": "step_triage_load",
+            "name": "读 character-bible.md 与 visual-reference.md，锁定双猫外形、口吻与禁区",
+            "kind": "tool_call",
+            "target_ref": "tool_reference_assets",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_triage_clarify",
+            "name": "判断用途（写文案/提示词或做表情包海报）；受众或商业目标不清时只追问 1 句并给默认版",
+            "kind": "approval",
+            "target_ref": "agent_host_router",
+            "on_failure": "escalate",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_triage_scene",
+            "name": "选生活微场景与微动作：小小酷嘴硬暗中照顾，星星主动接住情绪，并按情绪定星星黑/蓝/偏棕眼色",
+            "kind": "agent_call",
+            "target_ref": "agent_ip_creator",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 0,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "source_doc": "SKILL.md",
+          "summary_zh": "加载小小酷(黑白)与星星(橘白)设定；缺关键背景追问1句给默认版，定微场景、双猫互动与星星眼色。"
+        }
+      },
+      {
+        "id": "subflow_stage_1_visuals",
+        "name": "创作文案 / 提示词或出图海报",
+        "kind": "sequential_with_retry",
+        "steps": [
+          {
+            "id": "step_v_copy_prompt",
+            "name": "纯文案场景按小红书/短视频/条漫/系列或水彩 Prompt 规范编写（不抄在世艺术家）",
+            "kind": "agent_call",
+            "target_ref": "agent_ip_creator",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_v_refs",
+            "name": "做图单人仅载对应主参考图；双人双载并用 source-posters/ 确定互动距离",
+            "kind": "tool_call",
+            "target_ref": "tool_reference_assets",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_v_1x1",
+            "name": "先画 1:1（1080×1080）居中无字图（6%-12%边距），检查五官蝴蝶结后排 2–8 字并判定透明底",
+            "kind": "tool_call",
+            "target_ref": "tool_image_generator",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_v_posters",
+            "name": "同情绪重排构图出 4:5 竖屏（1080×1350）与 16:9 横屏（1920×1080）海报（禁止拉伸 1:1）",
+            "kind": "tool_call",
+            "target_ref": "tool_image_generator",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 2,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "source_doc": "references/visual-reference.md",
+          "route_role": "mainline",
+          "stage_order": 1,
+          "step_badge": "02 · 内容与出图",
+          "summary_zh": "写文案/分镜/生图 Prompt，或载参考图画 1:1 居中表情包及 4:5、16:9 双海报（禁拉伸）。"
+        }
+      },
+      {
+        "id": "subflow_quality_review",
+        "name": "7 项人设与版式自检",
+        "kind": "loop",
+        "steps": [
+          {
+            "id": "step_qr_char",
+            "name": "检查双猫外形特征、具体行动细节与性格边界（不说教、不强行煽情）",
+            "kind": "check",
+            "target_ref": "tool_layout_qa",
+            "on_failure": "fallback",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_qr_eyes",
+            "name": "检查星星黑/蓝/偏棕眼色严格服从单一情绪，无背景边缘污染；文本符合口吻规范",
+            "kind": "check",
+            "target_ref": "tool_layout_qa",
+            "on_failure": "fallback",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_qr_layout",
+            "name": "有图则核对 1:1 严格正方形居中少留白，且 4:5 与 16:9 双海报齐全非拉伸",
+            "kind": "check",
+            "target_ref": "tool_layout_qa",
+            "on_failure": "fallback",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 2,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "source_doc": "SKILL.md",
+          "step_badge": "03 · 自检门禁",
+          "summary_zh": "逐条核对双猫辨识度、行动细节、星星眼色及版式完备性；不达标退回修改。"
+        }
+      },
+      {
+        "id": "subflow_delivery_clean",
+        "name": "无损清理与交付成品",
+        "kind": "sequential_with_retry",
+        "steps": [
+          {
+            "id": "step_del_clean",
+            "name": "有图则将整组文件夹递归交 use-image-cleaner 无损去水印（纯文案直接略过）",
+            "kind": "tool_call",
+            "target_ref": "tool_image_cleaner",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_del_verify",
+            "name": "确认未裁剪/缩放/改比例/覆盖原图，核对数量与 1:1、4:5、16:9 尺寸后交付独立目录",
+            "kind": "check",
+            "target_ref": "tool_layout_qa",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_del_log",
+            "name": "将可复用判断、失败原因或新限制补充至 visual-reference.md 维护记录",
+            "kind": "transform",
+            "target_ref": "tool_reference_assets",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 1,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "source_doc": "SKILL.md",
+          "step_badge": "04 · 清理交付",
+          "summary_zh": "有图则递归调用 use-image-cleaner 无损去水印交付（纯文字直接交付），并记录已知经验。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge_host_load_skill",
+        "source": "agent_host_router",
+        "target": "skill_use_littlecool_and_xingxing",
+        "kind": "skill_load",
+        "condition": "按需加载 SKILL.md",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_host_to_triage",
+        "source": "agent_host_router",
+        "target": "subflow_triage",
+        "kind": "handoff",
+        "condition": "需求判定",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_triage_to_visuals",
+        "source": "subflow_triage",
+        "target": "subflow_stage_1_visuals",
+        "kind": "handoff",
+        "condition": "创作与出图",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_visuals_to_review",
+        "source": "subflow_stage_1_visuals",
+        "target": "subflow_quality_review",
+        "kind": "handoff",
+        "condition": "成稿自检",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_review_to_delivery",
+        "source": "subflow_quality_review",
+        "target": "subflow_delivery_clean",
+        "kind": "handoff",
+        "condition": "通过交付",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_review_fallback_visuals",
+        "source": "subflow_quality_review",
+        "target": "subflow_stage_1_visuals",
+        "kind": "fallback",
+        "condition": "退回修改",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_triage_to_creator",
+        "source": "subflow_triage",
+        "target": "agent_ip_creator",
+        "kind": "handoff",
+        "condition": "主笔执行",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_creator_assets",
+        "source": "agent_ip_creator",
+        "target": "tool_reference_assets",
+        "kind": "tool_invoke",
+        "condition": "读参考/记日志",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_creator_imggen",
+        "source": "agent_ip_creator",
+        "target": "tool_image_generator",
+        "kind": "tool_invoke",
+        "condition": "生成图片",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_creator_qa",
+        "source": "agent_ip_creator",
+        "target": "tool_layout_qa",
+        "kind": "tool_invoke",
+        "condition": "成稿自检",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_delivery_cleaner",
+        "source": "subflow_delivery_clean",
+        "target": "tool_image_cleaner",
+        "kind": "tool_invoke",
+        "condition": "去水印",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      }
+    ]
+  },
+  "state_context_contract": {
+    "shared_state_fields": [
+      {
+        "key": "character_and_visual_canon",
+        "type": "markdown (references/character-bible.md + visual-reference.md)",
+        "writers": [
+          "agent_ip_creator"
+        ],
+        "readers": [
+          "agent_host_router",
+          "agent_ip_creator"
+        ],
+        "description": "双猫人设（性格/口吻/禁区）、星星黑/蓝/偏棕眼色规则与“已知问题与维护记录”。",
+        "unknown_extensions": {}
+      },
+      {
+        "key": "reference_image_anchors",
+        "type": "png (assets/characters/*.png + assets/source-posters/*.png)",
+        "writers": [
+          "tool_reference_assets"
+        ],
+        "readers": [
+          "agent_ip_creator",
+          "tool_image_generator"
+        ],
+        "description": "2 张单角色主参考与 3 张双人互动海报，不把邻猫边缘或背景当猫体特征。",
+        "unknown_extensions": {}
+      },
+      {
+        "key": "raw_visual_output_dir",
+        "type": "directory (1:1 emoji + 4:5 & 16:9 posters)",
+        "writers": [
+          "tool_image_generator"
+        ],
+        "readers": [
+          "tool_layout_qa",
+          "tool_image_cleaner"
+        ],
+        "description": "原始 1:1 表情包与 4:5 / 16:9 配套海报输出目录（清理前不可覆盖）。",
+        "unknown_extensions": {}
+      },
+      {
+        "key": "cleaned_delivery_dir",
+        "type": "directory (verified clean assets)",
+        "writers": [
+          "tool_image_cleaner"
+        ],
+        "readers": [
+          "tool_layout_qa",
+          "agent_host_router"
+        ],
+        "description": "use-image-cleaner 递归清理后写入的独立交付目录，须核对数量与尺寸一致。",
+        "unknown_extensions": {}
+      }
+    ],
+    "context_boundaries": [
+      {
+        "target_id": "agent_host_router",
+        "inherits_parent_history": true,
+        "visible_skills": [
+          "skill_use_littlecool_and_xingxing"
+        ],
+        "injected_artifacts": [
+          "SKILL.md",
+          "agents/openai.yaml",
+          "governance.yaml"
+        ],
+        "compaction_policy": {
+          "enabled": true,
+          "threshold_ratio": 0.75
+        },
+        "unknown_extensions": {}
+      },
+      {
+        "target_id": "agent_ip_creator",
+        "inherits_parent_history": true,
+        "visible_skills": [
+          "skill_use_littlecool_and_xingxing"
+        ],
+        "injected_artifacts": [
+          "references/character-bible.md",
+          "references/visual-reference.md",
+          "assets/characters/littlecool-reference.png",
+          "assets/characters/xingxing-reference.png",
+          "assets/source-posters/poster-01.png",
+          "assets/source-posters/poster-02.png",
+          "assets/source-posters/poster-03.png"
+        ],
+        "compaction_policy": {
+          "enabled": true,
+          "threshold_ratio": 0.75
+        },
+        "unknown_extensions": {}
+      }
+    ]
+  },
+  "harness_policy_matrix": {
+    "tool_permissions": [],
+    "sandbox_policies": [],
+    "hooks": [],
+    "budget_and_recovery": {
+      "max_turns": 25,
+      "max_retries": 2,
+      "checkpoint_strategy": "per_subflow_end",
+      "fallback_behavior": "halt_and_report",
+      "unknown_extensions": {}
+    }
+  },
+  "harness_engineering": {
+    "overall_score": 30,
+    "qualified_count": 1,
+    "layers_inventory": {
+      "entry_specs": [],
+      "rules": [],
+      "skills": [
+        "SKILL.md"
+      ],
+      "hooks": [],
+      "evals": [],
+      "extended_docs": [
+        "references/character-bible.md",
+        "references/visual-reference.md"
+      ],
+      "state_files": [
+        "CHANGELOG.md"
+      ]
+    },
+    "instruction_specs": [
+      {
+        "id": "doc_SKILL_md",
+        "file_path": "SKILL.md",
+        "layer_kind": "skill_spec",
+        "line_count": 63,
+        "recommended_max_lines": 150,
+        "within_line_budget": true,
+        "has_mandatory_commands": false,
+        "has_must_never_pairs": true,
+        "points_instead_of_copying": true,
+        "provenance": "code_confirmed",
+        "unknown_extensions": {}
+      }
+    ],
+    "guardrail_tiers": {
+      "auto_allow": [],
+      "hitl_confirm": [],
+      "hard_block": []
+    },
+    "conformity_rubric": [
+      {
+        "dimension": "docs_spec",
+        "label": "规范文档 (低熵与分层披露)",
+        "status": "partial",
+        "evidence": [
+          "SKILL.md (63 行)",
+          "references/character-bible.md",
+          "references/visual-reference.md"
+        ],
+        "anti_patterns": [
+          "SKILL.md 缺少可执行的验证/构建命令"
+        ],
+        "recommendation": "新增或精简根目录 AGENTS.md (<=150 行)，下沉细则至 .agent/rules/ 与 docs/agent/。"
+      },
+      {
+        "dimension": "deterministic_enforcement",
+        "label": "约束手段 (确定性优先)",
+        "status": "unqualified",
+        "evidence": [],
+        "anti_patterns": [
+          "未配置 .agent/hooks/、hooks/ 或 scripts/*guard* 确定性钩子",
+          "未发现 typecheck/lint 静态检查脚本或 Sandbox 声明"
+        ],
+        "recommendation": "用 typecheck/lint 与 .agent/hooks/ 硬门禁替代 Prompt 软叮嘱。"
+      },
+      {
+        "dimension": "completion_criteria",
+        "label": "完成标准 (验收闭环与熔断)",
+        "status": "unqualified",
+        "evidence": [
+          "max_retries=2, fallback=halt_and_report"
+        ],
+        "anti_patterns": [
+          "缺少可自动执行、退出码可判定的单测或回归 Eval 验收信号"
+        ],
+        "recommendation": "补全 test/verify 命令与连续失败熔断机制，禁止口头自证完成。"
+      },
+      {
+        "dimension": "long_task_management",
+        "label": "长任务管理 (上下文隔离与状态外置)",
+        "status": "qualified",
+        "evidence": [
+          "CHANGELOG.md",
+          "context_boundaries=2, max_turns=25"
+        ],
+        "anti_patterns": [],
+        "recommendation": "已具备上下文按需/隔离边界与磁盘状态持久化。"
+      },
+      {
+        "dimension": "evolution_mechanism",
+        "label": "演进方式 (错题沉淀为 Rule/Hook/Eval)",
+        "status": "unqualified",
+        "evidence": [],
+        "anti_patterns": [
+          "缺少回归用例集 (.agent/evals/ 或 evals/evals.json)",
+          "缺少把踩坑经验沉淀为 Rule/Hook 的机制"
+        ],
+        "recommendation": "每次 Agent 犯错后，应沉淀一条 .agent/rules/*、Hook 或 evals/evals.json 回归用例。"
+      }
+    ],
+    "unknown_extensions": {}
+  },
+  "unknown_extensions": {}
+}

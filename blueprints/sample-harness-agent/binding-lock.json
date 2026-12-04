@@ -1,0 +1,155 @@
+{
+  "schema_version": "2.0.0",
+  "revision_id": "rev_0001",
+  "bindings": [
+    {
+      "id": "bind_skill_codebase_survey",
+      "blueprint_path": "$.topology.skills[id=skill_codebase_survey]",
+      "file_path": "skills/codebase-survey/SKILL.md",
+      "governance_zone": "managed_declarative",
+      "anchor": {
+        "type": "markdown_frontmatter_and_body",
+        "keys": [
+          "name",
+          "description",
+          "trigger_mode"
+        ],
+        "include_body": false
+      },
+      "contract_hash": "sha256:1686c7f870ff925e3a535267a4c0ffb5f212fe7d3d27dc20541ede24d9b3de45",
+      "content_hash": "sha256:0811130047a84f3b770894596b721b8cf468aff917919f0bee5f9cabd4ec7cc5",
+      "tier0_patchable": true,
+      "editable_keys": [
+        "description",
+        "trigger_mode"
+      ],
+      "field_map": {
+        "name": "name",
+        "description": "description",
+        "trigger_mode": "trigger_mode"
+      },
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_agent_main",
+      "blueprint_path": "$.topology.agents[id=agent_main]",
+      "file_path": "src/agent.ts",
+      "governance_zone": "anchored_code",
+      "anchor": {
+        "type": "ast_symbol",
+        "symbol": "runSamplePlan",
+        "signature_only": false
+      },
+      "contract_hash": "sha256:424382d96d8de022d4f743c7416024e26ca4d0006b5a076653ed2f34d39e0c7a",
+      "content_hash": "sha256:424382d96d8de022d4f743c7416024e26ca4d0006b5a076653ed2f34d39e0c7a",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_budget",
+      "blueprint_path": "$.harness_policy_matrix.budget_and_recovery",
+      "file_path": "config/harness.yaml",
+      "governance_zone": "managed_declarative",
+      "anchor": {
+        "type": "yaml_path",
+        "path": [
+          "budget_and_recovery"
+        ]
+      },
+      "contract_hash": "sha256:a4cb82f711099eab818d687ee4070c76dc6454e8202b73f5563c87b76b2f827a",
+      "content_hash": "sha256:a4cb82f711099eab818d687ee4070c76dc6454e8202b73f5563c87b76b2f827a",
+      "tier0_patchable": true,
+      "editable_keys": [
+        "max_turns",
+        "max_retries"
+      ],
+      "field_map": {
+        "max_turns": "max_turns",
+        "max_retries": "max_retries",
+        "checkpoint_strategy": "checkpoint_strategy",
+        "fallback_behavior": "fallback_behavior"
+      },
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_sandbox",
+      "blueprint_path": "$.harness_policy_matrix.sandbox_policies[id=sbx_default]",
+      "file_path": "config/harness.yaml",
+      "governance_zone": "managed_declarative",
+      "anchor": {
+        "type": "yaml_path",
+        "path": [
+          "sandbox"
+        ]
+      },
+      "contract_hash": "sha256:c3dac3bc833562943c894f1c134ad86e3fefdc8cda685c11325e8343dc014a85",
+      "content_hash": "sha256:c3dac3bc833562943c894f1c134ad86e3fefdc8cda685c11325e8343dc014a85",
+      "tier0_patchable": false,
+      "field_map": {
+        "fs_write_roots": "fs_write_roots",
+        "network_mode": "network_mode"
+      },
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_perm_tool_shell",
+      "blueprint_path": "$.harness_policy_matrix.tool_permissions[id=perm_tool_shell]",
+      "file_path": "config/mcp-policy.json",
+      "governance_zone": "managed_declarative",
+      "anchor": {
+        "type": "json_pointer",
+        "pointer": "/permissions/tool_shell"
+      },
+      "contract_hash": "sha256:4e1967f62f9bf2e9ae71ab38064430e37dd7062449755b94f59f38022952b86c",
+      "content_hash": "sha256:4e1967f62f9bf2e9ae71ab38064430e37dd7062449755b94f59f38022952b86c",
+      "tier0_patchable": true,
+      "editable_keys": [
+        "timeout_ms"
+      ],
+      "field_map": {
+        "access": "access",
+        "risk_level": "risk_level",
+        "timeout_ms": "timeout_ms"
+      },
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_perm_tool_search",
+      "blueprint_path": "$.harness_policy_matrix.tool_permissions[id=perm_tool_search]",
+      "file_path": "config/mcp-policy.json",
+      "governance_zone": "managed_declarative",
+      "anchor": {
+        "type": "json_pointer",
+        "pointer": "/permissions/tool_search"
+      },
+      "contract_hash": "sha256:758ed98b212ffd5b2202ad2f8291296dd2ff53ace471319255a5abefa4288017",
+      "content_hash": "sha256:758ed98b212ffd5b2202ad2f8291296dd2ff53ace471319255a5abefa4288017",
+      "tier0_patchable": true,
+      "editable_keys": [
+        "timeout_ms"
+      ],
+      "field_map": {
+        "access": "access",
+        "risk_level": "risk_level",
+        "timeout_ms": "timeout_ms"
+      },
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_hook_validatePathGuard",
+      "blueprint_path": "$.harness_policy_matrix.hooks[id=hook_validatePathGuard]",
+      "file_path": "src/hooks/path-guard.ts",
+      "governance_zone": "anchored_code",
+      "anchor": {
+        "type": "ast_symbol",
+        "symbol": "validatePathGuard",
+        "signature_only": false
+      },
+      "contract_hash": "sha256:95fa67fe80d4105c2781bded3428badbc31c78f87eb352b9ba9be73852d717d1",
+      "content_hash": "sha256:95fa67fe80d4105c2781bded3428badbc31c78f87eb352b9ba9be73852d717d1",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    }
+  ],
+  "unknown_extensions": {}
+}

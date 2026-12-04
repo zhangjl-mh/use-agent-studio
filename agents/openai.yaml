@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Studio 工作台"
+  short_description: "解析智能体、技能与工程护栏项目为结构化蓝图并在工作台可视化呈现，支持隔离分支精准改码"
+  default_prompt: "Use $use-agent-studio to parse an Agent, Skills, and Harness repository into a structured Blueprint and Binding Lock, display it in the web workbench, or execute approved ChangeSet edits inside an isolated Git Worktree."

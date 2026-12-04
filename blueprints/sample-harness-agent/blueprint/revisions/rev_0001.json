@@ -1,0 +1,139 @@
+{
+  "schema_version": "2.0.0",
+  "revision_id": "rev_0001",
+  "target_paradigm": "skill-harness-native",
+  "topology": {
+    "agents": [
+      {
+        "id": "agent_main",
+        "name": "runSamplePlan",
+        "kind": "autonomous_loop",
+        "model_profile": "default",
+        "skill_refs": [
+          "skill_codebase_survey"
+        ],
+        "tool_refs": [
+          "tool_shell",
+          "tool_search"
+        ],
+        "subagent_refs": [],
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "entry_file": "src/agent.ts"
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "skill_codebase_survey",
+        "name": "codebase-survey",
+        "description": "Survey repository structure before planning edits",
+        "trigger_mode": "progressive_disclosure",
+        "trigger_condition": "Load on demand from description match",
+        "allowed_tools": [
+          "read_file",
+          "grep_search"
+        ],
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "has_governance_yaml": false,
+          "has_openai_yaml": false
+        }
+      }
+    ],
+    "tools": [
+      {
+        "id": "tool_shell",
+        "name": "tool_shell",
+        "kind": "builtin",
+        "description": "Configured in config/mcp-policy.json",
+        "provenance": "code_confirmed",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "tool_search",
+        "name": "tool_search",
+        "kind": "builtin",
+        "description": "Configured in config/mcp-policy.json",
+        "provenance": "code_confirmed",
+        "unknown_extensions": {}
+      }
+    ],
+    "subflows": [],
+    "edges": []
+  },
+  "state_context_contract": {
+    "shared_state_fields": [],
+    "context_boundaries": [
+      {
+        "target_id": "agent_main",
+        "inherits_parent_history": false,
+        "visible_skills": [
+          "skill_codebase_survey"
+        ],
+        "injected_artifacts": [],
+        "unknown_extensions": {}
+      }
+    ]
+  },
+  "harness_policy_matrix": {
+    "tool_permissions": [
+      {
+        "id": "perm_tool_shell",
+        "subject_id": "agent_main",
+        "tool_id": "tool_shell",
+        "access": "allow_with_approval",
+        "risk_level": "high",
+        "timeout_ms": 30000,
+        "unknown_extensions": {}
+      },
+      {
+        "id": "perm_tool_search",
+        "subject_id": "agent_main",
+        "tool_id": "tool_search",
+        "access": "allow",
+        "risk_level": "low",
+        "timeout_ms": 10000,
+        "unknown_extensions": {}
+      }
+    ],
+    "sandbox_policies": [
+      {
+        "id": "sbx_default",
+        "subject_id": "agent_main",
+        "fs_write_roots": [
+          "./src",
+          "./tests"
+        ],
+        "fs_read_roots": [
+          "./"
+        ],
+        "network_mode": "disabled",
+        "allowed_domains": [],
+        "env_passthrough": [],
+        "unknown_extensions": {}
+      }
+    ],
+    "hooks": [
+      {
+        "id": "hook_validatePathGuard",
+        "event": "pre_tool_use",
+        "matcher": "*",
+        "action": "validatePathGuard",
+        "enabled": true,
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "source_dir": "src/hooks"
+        }
+      }
+    ],
+    "budget_and_recovery": {
+      "max_turns": 25,
+      "max_retries": 2,
+      "checkpoint_strategy": "per_subflow_end",
+      "fallback_behavior": "halt_and_report",
+      "unknown_extensions": {}
+    }
+  },
+  "unknown_extensions": {}
+}

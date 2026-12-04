@@ -1,0 +1,174 @@
+{
+  "schema_version": "2.0.0",
+  "revision_id": "rev_0001",
+  "bindings": [
+    {
+      "id": "bind_skill_use_littlecool_and_xingxing",
+      "blueprint_path": "$.topology.skills[id=skill_use_littlecool_and_xingxing]",
+      "file_path": "SKILL.md",
+      "governance_zone": "managed_declarative",
+      "anchor": {
+        "type": "markdown_frontmatter_and_body",
+        "keys": [
+          "name",
+          "description"
+        ],
+        "include_body": false
+      },
+      "contract_hash": "sha256:e6bcd87b486b3d6831e1969ad7f345187f6e630984fa042a9d48fda0d860bd8b",
+      "content_hash": "sha256:e6bcd87b486b3d6831e1969ad7f345187f6e630984fa042a9d48fda0d860bd8b",
+      "tier0_patchable": true,
+      "editable_keys": [
+        "description"
+      ],
+      "field_map": {
+        "name": "name",
+        "description": "description"
+      },
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_image_generator",
+      "blueprint_path": "$.topology.tools[id=tool_image_generator]",
+      "file_path": "governance.yaml",
+      "governance_zone": "managed_declarative",
+      "anchor": {
+        "type": "yaml_path",
+        "path": [
+          "external_effects"
+        ]
+      },
+      "contract_hash": "sha256:8bfadfd06a571bfc9608674763d7d6c44ffd312cb70bfe0db44a7da009fb9d57",
+      "content_hash": "sha256:8bfadfd06a571bfc9608674763d7d6c44ffd312cb70bfe0db44a7da009fb9d57",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_reference_assets",
+      "blueprint_path": "$.topology.tools[id=tool_reference_assets]",
+      "file_path": "references/visual-reference.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 references/visual-reference.md、character-bible.md 与 assets/ 参考图读取及维护记录推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_layout_qa",
+      "blueprint_path": "$.topology.tools[id=tool_layout_qa]",
+      "file_path": "SKILL.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 SKILL.md 成稿自检 7 条与交付前尺寸核验推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_image_cleaner",
+      "blueprint_path": "$.topology.tools[id=tool_image_cleaner]",
+      "file_path": "SKILL.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 SKILL.md 交付前清理章节对外部清理技能 use-image-cleaner 的调用推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_agent_host_router",
+      "blueprint_path": "$.topology.agents[id=agent_host_router]",
+      "file_path": "SKILL.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 SKILL.md 入口触发与追问默认版规则推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_agent_ip_creator",
+      "blueprint_path": "$.topology.agents[id=agent_ip_creator]",
+      "file_path": "references/character-bible.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 character-bible.md、visual-reference.md 与 SKILL.md 创作流程推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_triage",
+      "blueprint_path": "$.topology.subflows[id=subflow_triage]",
+      "file_path": "SKILL.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 SKILL.md 入口、创作流程第 1-3 步与星星眼色规则推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_stage_1_visuals",
+      "blueprint_path": "$.topology.subflows[id=subflow_stage_1_visuals]",
+      "file_path": "references/visual-reference.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 SKILL.md 创作与出图规则及 visual-reference.md 1:1、4:5/16:9 海报规范推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_quality_review",
+      "blueprint_path": "$.topology.subflows[id=subflow_quality_review]",
+      "file_path": "SKILL.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 SKILL.md 成稿自检 7 项检查清单推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_delivery_clean",
+      "blueprint_path": "$.topology.subflows[id=subflow_delivery_clean]",
+      "file_path": "SKILL.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 SKILL.md 交付前清理规则与维护记录沉淀推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    }
+  ],
+  "unknown_extensions": {}
+}

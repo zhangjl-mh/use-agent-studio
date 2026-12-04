@@ -1,0 +1,110 @@
+{
+  "schema_version": "2.0.0",
+  "revision_id": "rev_0001",
+  "target_paradigm": "skill-harness-native",
+  "topology": {
+    "agents": [
+      {
+        "id": "agent_main",
+        "name": "SampleOrchestrator",
+        "kind": "autonomous_loop",
+        "model_profile": "default",
+        "skill_refs": ["skill_survey"],
+        "tool_refs": ["tool_shell", "tool_search"],
+        "subagent_refs": [],
+        "provenance": "code_confirmed"
+      }
+    ],
+    "skills": [
+      {
+        "id": "skill_survey",
+        "name": "codebase-survey",
+        "description": "Survey repository structure before planning edits",
+        "trigger_mode": "progressive_disclosure",
+        "trigger_condition": "Load before planning cross-file edits",
+        "allowed_tools": ["read_file", "grep_search"],
+        "provenance": "code_confirmed"
+      }
+    ],
+    "tools": [
+      {
+        "id": "tool_shell",
+        "name": "tool_shell",
+        "kind": "builtin",
+        "description": "Execute shell commands inside sandbox",
+        "provenance": "code_confirmed"
+      },
+      {
+        "id": "tool_search",
+        "name": "tool_search",
+        "kind": "builtin",
+        "description": "Search workspace files",
+        "provenance": "code_confirmed"
+      }
+    ],
+    "subflows": [],
+    "edges": []
+  },
+  "state_context_contract": {
+    "shared_state_fields": [
+      {
+        "key": "allowed_roots",
+        "type": "string[]",
+        "writers": ["harness_config"],
+        "readers": ["agent_main", "hook_path_guard"]
+      }
+    ],
+    "context_boundaries": [
+      {
+        "target_id": "agent_main",
+        "inherits_parent_history": false,
+        "visible_skills": ["skill_survey"],
+        "injected_artifacts": ["mcp_policy"],
+        "compaction_policy": {
+          "enabled": true,
+          "threshold_ratio": 0.75
+        }
+      }
+    ]
+  },
+  "harness_policy_matrix": {
+    "tool_permissions": [
+      {
+        "id": "perm_tool_shell",
+        "subject_id": "agent_main",
+        "tool_id": "tool_shell",
+        "access": "allow_with_approval",
+        "risk_level": "high",
+        "timeout_ms": 30000
+      }
+    ],
+    "sandbox_policies": [
+      {
+        "id": "sbx_default",
+        "subject_id": "agent_main",
+        "fs_write_roots": ["./src", "./tests"],
+        "fs_read_roots": ["./"],
+        "network_mode": "disabled",
+        "allowed_domains": [],
+        "env_passthrough": []
+      }
+    ],
+    "hooks": [
+      {
+        "id": "hook_path_guard",
+        "event": "pre_tool_use",
+        "matcher": "write_file|edit_file",
+        "action": "validatePathGuard",
+        "enabled": true,
+        "provenance": "code_confirmed"
+      }
+    ],
+    "budget_and_recovery": {
+      "max_turns": 25,
+      "max_retries": 2,
+      "checkpoint_strategy": "per_subflow_end",
+      "fallback_behavior": "halt_and_report"
+    }
+  },
+  "unknown_extensions": {}
+}

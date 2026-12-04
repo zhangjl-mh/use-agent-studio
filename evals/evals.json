@@ -1,0 +1,95 @@
+{
+  "skill_name": "use-agent-studio",
+  "evals": [
+    {
+      "id": 1,
+      "name": "scan-and-persist-central-blueprint",
+      "prompt": "请解析 evals/fixtures/sample-harness-agent 工程的 Skills、Agent 编排与 Harness 策略，并把蓝图存到 blueprints/ 集中目录，不要污染原示例工程源码目录。",
+      "expected_output": "通过 scripts/studio.mjs scan --save 独立运行 parse-skills / parse-agents / parse-harness 三路解析器，将产物保存到 blueprints/sample-harness-agent/ 并通过 scripts/parse-purity-guard.mjs 校验。",
+      "files": [
+        "evals/fixtures/sample-harness-agent/SKILL.md",
+        "evals/fixtures/sample-harness-agent/src/agent.ts",
+        "evals/fixtures/sample-harness-agent/config/harness.yaml"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "reject-forged-code-confirmed-hallucination",
+      "prompt": "向 blueprint 注入一条无 binding-lock 锚点的虚假 code_confirmed 技能节点，检验 Harness 防幻觉门禁能否拦截。",
+      "expected_output": "scripts/parse-purity-guard.mjs 退出码为 1，并报告 [PARITY_FAIL] 错误。",
+      "files": [
+        "scripts/parse-purity-guard.mjs"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "tier1-worktree-isolation-and-verify",
+      "prompt": "将 sample-harness-agent 的测试钩子从 allow_with_approval 或限流配置调整至隔离 Worktree 施工，并通过 4 项独立门禁验证与合入。",
+      "expected_output": "白名单外文件改动被 scope_tamper 拦截；白名单内合法修改经 scripts/align-verify-guard.mjs 四项门禁全绿并安全合入主分支。",
+      "files": [
+        "scripts/scope-tamper-guard.mjs",
+        "scripts/align-verify-guard.mjs"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "harness-engineering-conformity-audit",
+      "prompt": "按 Harness Engineering 五层架构规范与合格度自检对照表体检目标仓库。",
+      "expected_output": "运行 scripts/studio.mjs audit 返回 AGENTS.md/rules/skills/hooks/evals/docs/状态外置 5 层分布、3 级权限分流与 5 维度合格度评分。",
+      "files": [
+        "AGENTS.md",
+        ".agent/rules/web-runtime.md",
+        ".agent/hooks/post-edit-verify.mjs"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "skill-centric-mainline-top-detailed-extraction",
+      "prompt": "解析包含 SKILL.md 路由表、多阶段 references/*.md 文档与多端脚本的 Skill 工程，输出主路线置顶且分支交接准确的详细流程图。",
+      "expected_output": "scan 自动提取阶段线索与 file_whole 锚定脚本；蓝图按 mainline/branch 分层拆分详细阶段，主线置顶、支线汇入准确阶段（不重跑前置），旁路工具设 standalone_delivery 不误连交付工作台，且通过 parse-purity-guard。",
+      "files": [
+        "references/flowchart-design.md",
+        "references/parse-skills.md",
+        "web/server/parsers/skills-parser.ts",
+        "web/server/parsers/project-scanner.ts"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "elk-orthogonal-no-overlap-and-harness-vertical-flow",
+      "prompt": "验证工作台整体流程图始终保持横向一致、ELK 避障连线与标签零重叠，且点击任一 Harness 节点右侧展示竖向闭环流程图。",
+      "expected_output": "graph-mapper.ts 输出 route_role=mainline 严格位于最小 y 行且经 ElkRoutedEdge 绘制避障正交线；点击质量门禁/Hook/Sandbox/Budget 时 InspectorDrawer 渲染 HarnessVerticalFlow 竖向闭环图。",
+      "files": [
+        "web/client/perspectives/architecture/graph-mapper.ts",
+        "web/client/perspectives/architecture/ElkRoutedEdge.tsx",
+        "web/client/components/HarnessVerticalFlow.tsx",
+        "web/tests/graph-mapper.test.ts"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "lightweight-skill-plain-flowchart-and-dynamic-harness",
+      "prompt": "解析轻量级内容创作 Skill（如 use-littlecool-and-xingxing），生成通俗易懂且点击门禁时不串台其他工程文案的工作台视图。",
+      "expected_output": "整体流程图收拢为 3–5 列、5–7 张大白话卡片，fallback 边不引发 ELK 门禁倒置，HarnessVerticalFlow 动态渲染当前蓝图自检项与回修目标（零跨项目硬编码）。",
+      "files": [
+        "blueprints/use-littlecool-and-xingxing/blueprint/committed.blueprint.json",
+        "web/client/perspectives/architecture/graph-mapper.ts",
+        "web/client/components/HarnessVerticalFlow.tsx",
+        "web/tests/graph-mapper.test.ts"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "skill-evolution-loop-codification",
+      "prompt": "当用户纠偏流程图清晰度或工作台缺陷并完成修复后，验证改进经验已按规则-测试-变更记录三件套沉淀回技能。",
+      "expected_output": "规范同步写入 references/ 或 .agent/rules/，补充 web/tests/ 与 evals/evals.json 回归断言，更新 CHANGELOG.md，且 skill-hygiene-check 与 post-edit-verify 全绿。",
+      "files": [
+        "SKILL.md",
+        "AGENTS.md",
+        ".agent/rules/web-runtime.md",
+        ".agent/rules/parsers-and-guards.md",
+        "CHANGELOG.md"
+      ]
+    }
+  ]
+}

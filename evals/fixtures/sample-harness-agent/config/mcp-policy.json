@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "tool_shell": {
+      "access": "allow_with_approval",
+      "risk_level": "high",
+      "timeout_ms": 30000
+    },
+    "tool_search": {
+      "access": "allow",
+      "risk_level": "low",
+      "timeout_ms": 10000
+    }
+  }
+}

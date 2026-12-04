@@ -1,0 +1,1180 @@
+{
+  "schema_version": "2.0.0",
+  "revision_id": "rev_0001",
+  "target_paradigm": "skill-harness-native",
+  "topology": {
+    "agents": [
+      {
+        "id": "agent_host_router",
+        "name": "任务路由分发 (HostRouter)",
+        "kind": "router",
+        "model_profile": "宿主默认模型",
+        "system_prompt_summary": "根据用户请求先判定任务范围：仅处理音效直接选材对齐；若制作新宣传片且未选定模式，先只读检查目标产品，再引导选择模板、自由创作或共同创作路线。",
+        "skill_refs": [
+          "skill_video_shotcraft"
+        ],
+        "tool_refs": [
+          "tool_sfx_source",
+          "tool_capture_template",
+          "tool_workbench_open",
+          "tool_workbench_parity",
+          "tool_smoke_render_demos",
+          "tool_jianying_export",
+          "tool_upload_post",
+          "tool_remotion_cli",
+          "tool_ffmpeg_ffprobe",
+          "tool_librosa_beatsync"
+        ],
+        "subagent_refs": [
+          "agent_director_producer",
+          "agent_final_reviewer"
+        ],
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "SKILL.md",
+            "agents/openai.yaml"
+          ]
+        }
+      },
+      {
+        "id": "agent_director_producer",
+        "name": "视频制作导演 (DirectorProducer)",
+        "kind": "autonomous_loop",
+        "model_profile": "宿主默认模型",
+        "system_prompt_summary": "负责全流程落地：产品检查、可选 BGM 节拍网格拟合、HTML styleframe 验证、124 张镜头卡与 demo 源码三读、真实页面 2x 截图采集、逐镜头 Remotion 实现、Freesound 音效钉帧及双版成片渲染。",
+        "skill_refs": [
+          "skill_video_shotcraft"
+        ],
+        "tool_refs": [
+          "tool_capture_template",
+          "tool_sfx_source",
+          "tool_remotion_cli",
+          "tool_ffmpeg_ffprobe",
+          "tool_librosa_beatsync",
+          "tool_smoke_render_demos",
+          "tool_workbench_open",
+          "tool_workbench_parity",
+          "tool_jianying_export",
+          "tool_upload_post"
+        ],
+        "subagent_refs": [
+          "agent_final_reviewer"
+        ],
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "references/pipeline.md",
+            "references/guided-free-creation.md",
+            "template/TEMPLATE.md",
+            "references/sound-design.md"
+          ]
+        }
+      },
+      {
+        "id": "agent_final_reviewer",
+        "name": "独立终检官 (FinalReviewer)",
+        "kind": "subagent",
+        "model_profile": "干净隔离上下文子智能体",
+        "system_prompt_summary": "在完全隔离的全新上下文中充当第三方质检官：仅审阅成片、抽帧关键帧、设计文档、分镜表与参考样片，按 8 大检查维度（P/F/V/S/B/D/A/Q）与审美判例逐条出具带帧号证据的验收结论。",
+        "skill_refs": [],
+        "tool_refs": [
+          "tool_ffmpeg_ffprobe"
+        ],
+        "subagent_refs": [],
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "SKILL.md#L158-L165",
+            "references/pipeline.md#L336-L359",
+            "references/final-review.md"
+          ]
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "skill_video_shotcraft",
+        "name": "video-shotcraft",
+        "description": "Create cinematic product videos from frontend projects or webpages with Remotion, real page captures, shot cards, the Ink Press template, beat sync and sound design. Use for full product promos, reproducing Ink Press, single shot-card effects, or finding, adding, replacing and aligning sound effects in an existing product video or shot, including candidate-only SFX searches. 用真实页面、镜头卡与 Ink Press 模板制作产品宣传片；用户要求用 video-shotcraft 做视频、复刻模板、制作单镜头，或给已完成的产品片/镜头找音效候选、加音效、换音效、对齐声音时使用。",
+        "trigger_mode": "progressive_disclosure",
+        "trigger_condition": "当用户要求制作产品宣传片、复刻 Ink Press 模板、做单镜头动效或为视频搜索/对齐音效时按需加载",
+        "allowed_tools": [],
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "skill_layer": "root_skill",
+          "has_governance_yaml": false,
+          "has_openai_yaml": true,
+          "display_name_zh": "电影感产品视频制作技能",
+          "summary_zh": "以真实产品页面截图、124 张镜头配方卡、Ink Press 模板、音乐卡点与 Freesound 音效驱动 Remotion 生成电影感产品宣传片，并附带 5198 可视化工作台与剪映/社媒发布能力。"
+        }
+      }
+    ],
+    "tools": [
+      {
+        "id": "tool_sfx_source",
+        "name": "Freesound 音效选材 (sfx-source.py)",
+        "kind": "local_script",
+        "description": "搜索 Freesound 音效候选、复核 CC0/CC BY 许可、下载 MP3 预览至工程目录，并生成 SHA-256 清单、署名文件与峰值分析数据。",
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "entry_file": "assets/scripts/sfx-source.py",
+          "runtime": "python3 + ffmpeg/ffprobe"
+        }
+      },
+      {
+        "id": "tool_capture_template",
+        "name": "真实页面三件套采集 (capture-template.mjs)",
+        "kind": "local_script",
+        "description": "用无头浏览器对本地运行的产品页面采集 2 倍分辨率全页截图、透明元素切片 PNG 及整页坐标表 layout.json。",
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "entry_file": "assets/scripts/capture-template.mjs",
+          "runtime": "node + puppeteer"
+        }
+      },
+      {
+        "id": "tool_workbench_open",
+        "name": "动效工作台启动器 (workbench/open.mjs)",
+        "kind": "local_script",
+        "description": "成片交付后自动链接工程源码与素材，启动 5198 端口浏览器多轨工作台，方便用户可视化微调字卡、音效与变速后直接导出。",
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "entry_file": "workbench/scripts/open.mjs",
+          "port": 5198
+        }
+      },
+      {
+        "id": "tool_workbench_parity",
+        "name": "工作台拆解无损校验 (workbench/parity.mjs)",
+        "kind": "local_script",
+        "description": "对比导入工作台拆轨后的合成与原片合成同帧画面，用 Python Pillow 做逐像素比对（差异 <0.1% 才通过）。",
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "entry_file": "workbench/scripts/parity.mjs",
+          "runtime": "node + @remotion/bundler + python PIL"
+        }
+      },
+      {
+        "id": "tool_smoke_render_demos",
+        "name": "镜头 Demo 渲染冒烟测试 (smoke-render-demos.py)",
+        "kind": "local_script",
+        "description": "扫描全库带时长导出的镜头 Demo 组件并渲染首帧，防止出现“能编译但运行时崩溃”的问题。",
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "entry_file": "assets/scripts/smoke-render-demos.py",
+          "runtime": "python3 + remotion"
+        }
+      },
+      {
+        "id": "tool_jianying_export",
+        "name": "剪映工程草稿导出 (mac_draft.py)",
+        "kind": "local_script",
+        "description": "基于 pyJianYingDraft 将无字无声底片、原生字幕轨与微秒对齐音轨导出为可编辑的剪映草稿。",
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "entry_file": "jianying-export/mac_draft.py",
+          "companion": "jianying-export/windows_draft.py"
+        }
+      },
+      {
+        "id": "tool_upload_post",
+        "name": "社交平台幂等发布 (upload_post.py)",
+        "kind": "external_api",
+        "description": "调用 Upload-Post 接口一次发布到多平台，内置 --dry-run 预检与 Idempotency-Key 幂等保护，超时时仅查询状态绝不重复发布。",
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "entry_file": "publish/upload_post.py",
+          "api_base": "https://api.upload-post.com",
+          "required_env": [
+            "UPLOAD_POST_API_KEY",
+            "UPLOAD_POST_USER"
+          ]
+        }
+      },
+      {
+        "id": "tool_remotion_cli",
+        "name": "Remotion 渲染引擎 CLI",
+        "kind": "builtin",
+        "description": "执行逐镜头静帧 QA（still）、带/无 BGM 双版成片渲染（render）以及可视化预览（studio）。",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "SKILL.md",
+            "references/pipeline.md",
+            "template/package.json"
+          ]
+        }
+      },
+      {
+        "id": "tool_ffmpeg_ffprobe",
+        "name": "FFmpeg 抽帧与音频测量",
+        "kind": "builtin",
+        "description": "负责参考视频抽帧拼图、终检关键帧抽取、音轨提取以及 AAC 编码偏移交叉相关实测。",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "references/pipeline.md",
+            "references/sfx-sourcing.md",
+            "references/music-beat-sync.md"
+          ]
+        }
+      },
+      {
+        "id": "tool_librosa_beatsync",
+        "name": "Librosa 音乐节拍分析链路",
+        "kind": "builtin",
+        "description": "通过临时 Python 环境对 BGM 做最小二乘等距节拍拟合、鼓轨分离与三分类瞬态识别，确保卡点误差 ≤3 帧。",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "references/music-beat-sync.md"
+          ]
+        }
+      }
+    ],
+    "subflows": [
+      {
+        "id": "subflow_task_triage",
+        "name": "任务入口分流与模式判定",
+        "kind": "conditional",
+        "steps": [
+          {
+            "id": "step_scope_check",
+            "name": "判定任务范围（仅 SFX / 单镜头 / 完整宣传片）",
+            "kind": "transform",
+            "target_ref": "skill_video_shotcraft",
+            "on_failure": "escalate",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_readonly_probe",
+            "name": "最小只读产品检查（技术栈/路由/视觉token/数据风险）",
+            "kind": "check",
+            "target_ref": "agent_host_router",
+            "on_failure": "escalate",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_mode_confirm",
+            "name": "模式选择与确认（模板 / 自主自由创作 / 共同创作）",
+            "kind": "approval",
+            "target_ref": "agent_host_router",
+            "on_failure": "escalate",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 1,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "source_doc": "SKILL.md",
+          "summary_zh": "先判断是要仅配音效、套用模板、做单镜头还是全片创作；未选模式时先只读检查目标产品再推荐路线。"
+        }
+      },
+      {
+        "id": "subflow_sfx_audio",
+        "name": "路线 A：Freesound 音效选材与对齐",
+        "kind": "sequential",
+        "steps": [
+          {
+            "id": "step_cue_spec",
+            "name": "画面转声源/材质/时长/许可需求",
+            "kind": "transform",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_sfx_search",
+            "name": "sfx-source.py search 搜索候选（仅候选模式到此结束）",
+            "kind": "tool_call",
+            "target_ref": "tool_sfx_source",
+            "on_failure": "fallback",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_sfx_get",
+            "name": "sfx-source.py get 核验 CC0/CC BY 并冻结 MP3 至工程",
+            "kind": "tool_call",
+            "target_ref": "tool_sfx_source",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_sfx_align",
+            "name": "中央 SFX 表相对钉帧与双偏移补偿（峰值滞后+输出偏移）",
+            "kind": "transform",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 1,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "source_doc": "references/sfx-sourcing.md",
+          "summary_zh": "按画面动作与材质从 Freesound 搜索 CC0/CC BY 音效、下载校验并按双偏移公式精准对齐画面关键帧。"
+        }
+      },
+      {
+        "id": "subflow_guided_cocreation",
+        "name": "路线 C1：共同创作人工确认（阶段 0-3）",
+        "kind": "sequential",
+        "steps": [
+          {
+            "id": "step_brief_hitl",
+            "name": "产品简报与临时安全素材预检（人工确认）",
+            "kind": "approval",
+            "on_failure": "escalate",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_decision_table",
+            "name": "需求到执行决策表确认（人工确认）",
+            "kind": "approval",
+            "on_failure": "escalate",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_styleframe_hitl",
+            "name": "3 文字方向 + HTML 静态风格帧确认（人工确认）",
+            "kind": "approval",
+            "on_failure": "escalate",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_mapping_hitl",
+            "name": "功能到镜头映射与画廊索引校验（人工确认）",
+            "kind": "approval",
+            "on_failure": "escalate",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_storyboard_gate",
+            "name": "完整分镜与设计文档制作放行（人工确认）",
+            "kind": "approval",
+            "on_failure": "escalate",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 0,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "source_doc": "references/guided-free-creation.md",
+          "summary_zh": "依次与用户确认产品简报、视觉风格帧、镜头映射与最终分镜，确认放行后再进入自动化采集与制作。"
+        }
+      },
+      {
+        "id": "subflow_template_inkpress",
+        "name": "路线 B：Ink Press 模板换皮复现",
+        "kind": "sequential_with_retry",
+        "steps": [
+          {
+            "id": "step_tpl_capture",
+            "name": "使用 capture-template.mjs 替换截图与页面坐标",
+            "kind": "tool_call",
+            "target_ref": "tool_capture_template",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_tpl_adapt",
+            "name": "逐镜头改默认文案/相机点位/字幕表，保留原有节奏与缓动",
+            "kind": "agent_call",
+            "target_ref": "agent_director_producer",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_tpl_sfx",
+            "name": "Freesound 重选音效并按新峰值与时间线重钉",
+            "kind": "tool_call",
+            "target_ref": "tool_sfx_source",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_tpl_parity",
+            "name": "更新 workbench.ts 清单并执行拆解无损校验",
+            "kind": "check",
+            "target_ref": "tool_workbench_parity",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 2,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "source_doc": "template/TEMPLATE.md",
+          "summary_zh": "沿用已验收的 10 镜纸墨模板骨架与调校参数，仅替换为目标产品的真实截图、坐标、文案与 Freesound 音效。"
+        }
+      },
+      {
+        "id": "subflow_pipeline_autonomous",
+        "name": "路线 C2：八阶段制作流水线（阶段 0-7）",
+        "kind": "sequential_with_retry",
+        "steps": [
+          {
+            "id": "step_p0_p3_spec",
+            "name": "阶段 0-3：产品检查 / 可选节拍拟合 / 风格帧 / 扫卡分镜",
+            "kind": "agent_call",
+            "target_ref": "agent_director_producer",
+            "on_failure": "escalate",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_p4_capture",
+            "name": "阶段 4：数据脱敏冻结后采集全页 2x 截图与元素坐标",
+            "kind": "tool_call",
+            "target_ref": "tool_capture_template",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_p5_shots",
+            "name": "阶段 5：三读镜头卡与 Demo 源码逐镜实现 + 静帧 QA",
+            "kind": "tool_call",
+            "target_ref": "tool_remotion_cli",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_p6_audio",
+            "name": "阶段 6：Freesound 选材与双版配乐（带/无 BGM 开关）",
+            "kind": "tool_call",
+            "target_ref": "tool_sfx_source",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_p7_render",
+            "name": "阶段 7：渲染带/无 BGM 双版成片并抽取关键帧供终检",
+            "kind": "tool_call",
+            "target_ref": "tool_remotion_cli",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 3,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "source_doc": "references/pipeline.md",
+          "summary_zh": "核心创作流水线：完成风格定调、真实页面三件套采集、Remotion 逐镜头实现、音效钉帧与双版成片输出。"
+        }
+      },
+      {
+        "id": "subflow_independent_review",
+        "name": "质量门禁：独立终检与回修环",
+        "kind": "loop",
+        "steps": [
+          {
+            "id": "step_extract_frames",
+            "name": "抽取每镜关键帧（入场/峰值/落定）与参考样片对照帧",
+            "kind": "tool_call",
+            "target_ref": "tool_ffmpeg_ffprobe",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_clean_review",
+            "name": "派发干净上下文独立终检官按 8 大维度逐帧审查",
+            "kind": "agent_call",
+            "target_ref": "agent_final_reviewer",
+            "on_failure": "fallback",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_fix_loop",
+            "name": "未通过项退回阶段 3/5/6 修复并重渲双版直到全绿",
+            "kind": "check",
+            "target_ref": "agent_director_producer",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 3,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "source_doc": "references/final-review.md",
+          "summary_zh": "防止制作者确认偏差：由隔离上下文的子智能体对照分镜与审美判例逐帧审片，不合格直接打回修改。"
+        }
+      },
+      {
+        "id": "subflow_delivery_extensions",
+        "name": "交付收尾：工作台 / 剪映 / 发布",
+        "kind": "conditional",
+        "steps": [
+          {
+            "id": "step_open_workbench",
+            "name": "主动启动 5198 动效工作台供用户可视化微调与导出",
+            "kind": "tool_call",
+            "target_ref": "tool_workbench_open",
+            "on_failure": "fallback",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_export_jianying",
+            "name": "按需渲染无字无声底片并导出剪映草稿工程",
+            "kind": "tool_call",
+            "target_ref": "tool_jianying_export",
+            "on_failure": "escalate",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "step_publish_social",
+            "name": "用户确认文案与平台后执行预检与单次幂等发布",
+            "kind": "approval",
+            "target_ref": "tool_upload_post",
+            "on_failure": "escalate",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 1,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "source_docs": [
+            "references/workbench.md",
+            "references/jianying-export.md",
+            "references/publish-upload-post.md"
+          ],
+          "summary_zh": "交付成片后主动打开多轨工作台，并按用户需求支持导出剪映草稿或一键发布到海外社交平台。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge_router_skill",
+        "source": "agent_host_router",
+        "target": "skill_video_shotcraft",
+        "kind": "skill_load",
+        "condition": "渐进式披露入口 SKILL.md",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_router_triage",
+        "source": "agent_host_router",
+        "target": "subflow_task_triage",
+        "kind": "handoff",
+        "condition": "任务范围判定与模式分流",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_triage_sfx",
+        "source": "subflow_task_triage",
+        "target": "subflow_sfx_audio",
+        "kind": "conditional",
+        "condition": "仅处理已有视频/镜头音效",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_triage_template",
+        "source": "subflow_task_triage",
+        "target": "subflow_template_inkpress",
+        "kind": "conditional",
+        "condition": "选择或点名 Ink Press 模板",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_triage_cocreate",
+        "source": "subflow_task_triage",
+        "target": "subflow_guided_cocreation",
+        "kind": "conditional",
+        "condition": "选择共同创作模式",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_triage_auto",
+        "source": "subflow_task_triage",
+        "target": "subflow_pipeline_autonomous",
+        "kind": "conditional",
+        "condition": "选择自主自由创作 / 单镜头制作",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_cocreate_to_pipeline",
+        "source": "subflow_guided_cocreation",
+        "target": "subflow_pipeline_autonomous",
+        "kind": "handoff",
+        "condition": "分镜与 Design Spec 放行 → Stage 4",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_pipeline_director",
+        "source": "subflow_pipeline_autonomous",
+        "target": "agent_director_producer",
+        "kind": "handoff",
+        "condition": "执行阶段实现",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_template_director",
+        "source": "subflow_template_inkpress",
+        "target": "agent_director_producer",
+        "kind": "handoff",
+        "condition": "模板换皮执行",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_sfx_tool",
+        "source": "subflow_sfx_audio",
+        "target": "tool_sfx_source",
+        "kind": "tool_invoke",
+        "condition": "search / get / analyze",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_director_capture",
+        "source": "agent_director_producer",
+        "target": "tool_capture_template",
+        "kind": "tool_invoke",
+        "condition": "Stage 4 采集 2x 图+cutouts+layout.json",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_director_beatsync",
+        "source": "agent_director_producer",
+        "target": "tool_librosa_beatsync",
+        "kind": "tool_invoke",
+        "condition": "指定 BGM 时 Stage 0 测网格 / Stage 7 回测",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_director_remotion",
+        "source": "agent_director_producer",
+        "target": "tool_remotion_cli",
+        "kind": "tool_invoke",
+        "condition": "still 静帧验收 + 双版成片渲染",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_director_sfx",
+        "source": "agent_director_producer",
+        "target": "tool_sfx_source",
+        "kind": "tool_invoke",
+        "condition": "Stage 6 Freesound SFX 选材",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_director_smoke",
+        "source": "agent_director_producer",
+        "target": "tool_smoke_render_demos",
+        "kind": "tool_invoke",
+        "condition": "新增/改动 demo 后冒烟验证",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_director_to_review",
+        "source": "agent_director_producer",
+        "target": "subflow_independent_review",
+        "kind": "handoff",
+        "condition": "Stage 7 交付前独立终检",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_review_subagent",
+        "source": "subflow_independent_review",
+        "target": "agent_final_reviewer",
+        "kind": "handoff",
+        "condition": "隔离上下文审查",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_reviewer_ffmpeg",
+        "source": "agent_final_reviewer",
+        "target": "tool_ffmpeg_ffprobe",
+        "kind": "tool_invoke",
+        "condition": "抽取关键帧与音画偏移检验",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_review_fallback",
+        "source": "agent_final_reviewer",
+        "target": "agent_director_producer",
+        "kind": "fallback",
+        "condition": "检查项 ✗ → 回流 Stage 3/5/6 修复",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_review_delivery",
+        "source": "subflow_independent_review",
+        "target": "subflow_delivery_extensions",
+        "kind": "handoff",
+        "condition": "Checklist 通过 → 交付收尾",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_delivery_workbench",
+        "source": "subflow_delivery_extensions",
+        "target": "tool_workbench_open",
+        "kind": "tool_invoke",
+        "condition": "默认主动启动 5198 动效工作台",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_delivery_parity",
+        "source": "subflow_delivery_extensions",
+        "target": "tool_workbench_parity",
+        "kind": "tool_invoke",
+        "condition": "校验工作台拆解无损",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_delivery_jianying",
+        "source": "subflow_delivery_extensions",
+        "target": "tool_jianying_export",
+        "kind": "conditional",
+        "condition": "用户要求导出剪映工程",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_delivery_publish",
+        "source": "subflow_delivery_extensions",
+        "target": "tool_upload_post",
+        "kind": "conditional",
+        "condition": "用户主动要求发布并确认文案/平台",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      }
+    ]
+  },
+  "state_context_contract": {
+    "shared_state_fields": [
+      {
+        "key": "design_spec_and_storyboard",
+        "type": "markdown + tokens",
+        "writers": [
+          "agent_director_producer",
+          "subflow_guided_cocreation"
+        ],
+        "readers": [
+          "agent_director_producer",
+          "agent_final_reviewer"
+        ],
+        "description": "产品简报、需求到执行决策表、视觉与动效性格 tokens、styleframe 或跳过理由、功能到镜头映射、Gallery 卡/变体及最终分镜表（制作放行基准）。",
+        "unknown_extensions": {}
+      },
+      {
+        "key": "gallery_library_index",
+        "type": "json (gallery/api/library.json)",
+        "writers": [
+          "gallery/sync-from-cards.py"
+        ],
+        "readers": [
+          "agent_director_producer",
+          "agent_final_reviewer"
+        ],
+        "description": "124 张镜头卡 / 150 个样式变体与参考样片索引，用于在分镜与实现前严格校验卡名、style-key 与准确 demo TSX 路径。",
+        "unknown_extensions": {}
+      },
+      {
+        "key": "captured_layout_and_textures",
+        "type": "public/textures/ + layout.json",
+        "writers": [
+          "tool_capture_template"
+        ],
+        "readers": [
+          "agent_director_producer"
+        ],
+        "description": "真实页面 2x/4x 纹理图、透明元素 cutouts 与整页 CSS px bbox 坐标表（PageCam 与元素飞行落位共享坐标系）。",
+        "unknown_extensions": {}
+      },
+      {
+        "key": "beat_sync_grid",
+        "type": "float_seconds + beatF(n)",
+        "writers": [
+          "tool_librosa_beatsync"
+        ],
+        "readers": [
+          "agent_director_producer",
+          "agent_final_reviewer"
+        ],
+        "description": "最小二乘等距节拍网格 (BPM, t0, T)、kick/snare/hihat 三分类瞬态候选池与全片 <=3 处最强 hit 清单。",
+        "unknown_extensions": {}
+      },
+      {
+        "key": "shots_and_workbench_manifest",
+        "type": "ts (SHOTS + src/workbench.ts)",
+        "writers": [
+          "agent_director_producer"
+        ],
+        "readers": [
+          "tool_workbench_open",
+          "tool_workbench_parity",
+          "tool_jianying_export",
+          "agent_final_reviewer"
+        ],
+        "description": "同源时间线 SHOTS / CAPTIONS / SFX 与 WORKBENCH 清单，统一驱动 Remotion 主合成、5198 工作台拆解与剪映导出。",
+        "unknown_extensions": {}
+      },
+      {
+        "key": "audio_manifest_and_credits",
+        "type": "json + md (audio-manifest.json, FREESOUND-CREDITS.md)",
+        "writers": [
+          "tool_sfx_source"
+        ],
+        "readers": [
+          "agent_director_producer",
+          "agent_final_reviewer"
+        ],
+        "description": "Freesound 下载来源、CC0/CC BY 许可 URL/版本、预览标记、SHA-256、10ms 能量峰与静音/裁剪分析记录。",
+        "unknown_extensions": {}
+      },
+      {
+        "key": "qa_stills_and_renders",
+        "type": "png + mp4 (out/qa/, promo.mp4, promo-nobgm.mp4)",
+        "writers": [
+          "tool_remotion_cli",
+          "tool_ffmpeg_ffprobe"
+        ],
+        "readers": [
+          "agent_director_producer",
+          "agent_final_reviewer",
+          "tool_upload_post"
+        ],
+        "description": "逐镜头静帧 QA 归档、带 BGM 与无 BGM（保留 SFX）同源双版成片，以及抽取的终检关键帧。",
+        "unknown_extensions": {}
+      },
+      {
+        "key": "upload_post_request_id",
+        "type": "string (UUID Idempotency-Key)",
+        "writers": [
+          "tool_upload_post"
+        ],
+        "readers": [
+          "agent_director_producer"
+        ],
+        "description": "发布前打到 stderr 的幂等请求 ID；若超时或 status=unknown 严禁重跑发布，只允许 --status <id> 轮询。",
+        "unknown_extensions": {}
+      }
+    ],
+    "context_boundaries": [
+      {
+        "target_id": "agent_host_router",
+        "inherits_parent_history": true,
+        "visible_skills": [
+          "skill_video_shotcraft"
+        ],
+        "injected_artifacts": [
+          "SKILL.md",
+          "agents/openai.yaml"
+        ],
+        "compaction_policy": {
+          "enabled": true,
+          "threshold_ratio": 0.75
+        },
+        "unknown_extensions": {}
+      },
+      {
+        "target_id": "agent_director_producer",
+        "inherits_parent_history": true,
+        "visible_skills": [
+          "skill_video_shotcraft"
+        ],
+        "injected_artifacts": [
+          "references/pipeline.md",
+          "references/guided-free-creation.md",
+          "template/TEMPLATE.md",
+          "references/aesthetic-rules.md",
+          "references/sound-design.md",
+          "references/sfx-sourcing.md",
+          "references/music-beat-sync.md",
+          "gallery/api/library.json"
+        ],
+        "compaction_policy": {
+          "enabled": true,
+          "threshold_ratio": 0.75
+        },
+        "unknown_extensions": {}
+      },
+      {
+        "target_id": "agent_final_reviewer",
+        "inherits_parent_history": false,
+        "visible_skills": [],
+        "injected_artifacts": [
+          "references/final-review.md",
+          "references/aesthetic-rules.md",
+          "design_spec_and_storyboard",
+          "qa_stills_and_renders",
+          "gallery/api/library.json",
+          "audio_manifest_and_credits"
+        ],
+        "compaction_policy": {
+          "enabled": false,
+          "threshold_ratio": 0.75
+        },
+        "unknown_extensions": {}
+      }
+    ]
+  },
+  "harness_policy_matrix": {
+    "tool_permissions": [],
+    "sandbox_policies": [],
+    "hooks": [],
+    "budget_and_recovery": {
+      "max_turns": 25,
+      "max_retries": 2,
+      "checkpoint_strategy": "per_subflow_end",
+      "fallback_behavior": "halt_and_report",
+      "unknown_extensions": {}
+    }
+  },
+  "harness_engineering": {
+    "overall_score": 40,
+    "qualified_count": 1,
+    "layers_inventory": {
+      "entry_specs": [],
+      "rules": [],
+      "skills": [
+        "SKILL.md"
+      ],
+      "hooks": [],
+      "evals": [],
+      "extended_docs": [
+        "references/aesthetic-rules.md",
+        "references/final-review.md",
+        "references/guided-free-creation.md",
+        "references/jianying-export.md",
+        "references/music-beat-sync.md",
+        "references/pipeline.md",
+        "references/publish-upload-post.md",
+        "references/sequences/promo-energy-arc.md",
+        "references/sfx-sourcing.md",
+        "references/shots/ATTRIBUTION.md",
+        "references/shots/camera/basic-3d-scene.md",
+        "references/shots/camera/crash-zoom-punch.md",
+        "references/shots/camera/cursor-flyover.md",
+        "references/shots/camera/depth-layer-moves.md",
+        "references/shots/camera/graze-face-tour.md",
+        "references/shots/camera/overhead-camera-moves.md",
+        "references/shots/camera/space-camera-moves.md",
+        "references/shots/camera/steep-tilt-glide.md",
+        "references/shots/camera/tension-camera-moves.md",
+        "references/shots/camera/terminal-3d.md",
+        "references/shots/data/before-after-slider-scrub.md",
+        "references/shots/data/chart-live-moves.md",
+        "references/shots/data/gauge-readout-moves.md",
+        "references/shots/data/scroll-brake-moves.md",
+        "references/shots/data/timeline-travel.md",
+        "references/shots/effects/assemble-then-type-flyin.md",
+        "references/shots/effects/aurora-bloom-bg-flip.md",
+        "references/shots/effects/brand-frame-snap.md",
+        "references/shots/effects/fui-hud-moves.md",
+        "references/shots/effects/glow-flyline-moves.md",
+        "references/shots/effects/icon-performance-moves.md",
+        "references/shots/effects/impact-feedback.md",
+        "references/shots/effects/light-play-moves.md",
+        "references/shots/effects/radial-ripple-phone-chips.md",
+        "references/shots/effects/riso-print-hits.md",
+        "references/shots/effects/scan-bracket-sweep.md",
+        "references/shots/effects/scanline-annotate-focus.md",
+        "references/shots/effects/scanline-assemble-flyin.md",
+        "references/shots/effects/slam-entrance-moves.md",
+        "references/shots/effects/spotlight-sweep-moves.md",
+        "references/shots/interaction/autolayout-gap-dial.md",
+        "references/shots/interaction/canvas-materialize-moves.md",
+        "references/shots/interaction/chip-grid-single-select-blackout.md",
+        "references/shots/interaction/collab-cursor-moves.md",
+        "references/shots/interaction/glass-pill-dictation-typing.md",
+        "references/shots/interaction/hashtag-to-pill-materialize.md",
+        "references/shots/interaction/picker-carousel-feature-cycle.md",
+        "references/shots/interaction/segmented-thumb-hero.md",
+        "references/shots/interaction/theme-switch-moves.md",
+        "references/shots/interaction/type-and-filter.md",
+        "references/shots/interaction/voice-waveform-live.md",
+        "references/shots/opening/brand-ink-open.md",
+        "references/shots/opening/crane-rise-reveal.md",
+        "references/shots/opening/dataviz-landscape-open.md",
+        "references/shots/opening/fracture.md",
+        "references/shots/opening/icon-field-colorize.md",
+        "references/shots/opening/letterspace-materialize.md",
+        "references/shots/opening/magician-card-flourish.md",
+        "references/shots/opening/orbit-ring-title-open.md",
+        "references/shots/opening/spotlight-hero-card.md",
+        "references/shots/opening/stroke-segment-build.md",
+        "references/shots/opening/text-as-mask.md",
+        "references/shots/outro/grain-dissolve.md",
+        "references/shots/outro/logo-shrink-wordmark-lockup.md",
+        "references/shots/outro/neon-triple-marquee.md",
+        "references/shots/outro/outro-group-photo-launch.md",
+        "references/shots/outro/ui-strip-away-outro.md",
+        "references/shots/outro/ui-to-brand-morph.md",
+        "references/shots/rhythm/beat-cut-moves.md",
+        "references/shots/rhythm/beat-step-list-theme-cycle.md",
+        "references/shots/rhythm/panel-grid-moves.md",
+        "references/shots/rhythm/quad-split-parallel-scenes.md",
+        "references/shots/rhythm/rhythm-interrupt-moves.md",
+        "references/shots/rhythm/sakuga-timing-shift.md",
+        "references/shots/rhythm/speed-ramp-freeze.md",
+        "references/shots/rhythm/trailer-grammar-moves.md",
+        "references/shots/transition/bottom-push-stack-wipe.md",
+        "references/shots/transition/card-flip-reveal.md",
+        "references/shots/transition/card-flock-tumble.md",
+        "references/shots/transition/circle-match-iris.md",
+        "references/shots/transition/gradient-transition.md",
+        "references/shots/transition/line-carry-transition.md",
+        "references/shots/transition/mosaic-reframe.md",
+        "references/shots/transition/page-turn-transitions.md",
+        "references/shots/transition/print-texture-transitions.md",
+        "references/shots/transition/shot-transitions.md",
+        "references/shots/transition/tear-streak-transitions.md",
+        "references/shots/transition/transition-hidden-cut.md",
+        "references/shots/transition/transition-travel.md",
+        "references/shots/transition/white-flash-logo-simplify-cut.md",
+        "references/shots/transition/wipe-transitions.md",
+        "references/shots/typography/blur-slide.md",
+        "references/shots/typography/brace-expand.md",
+        "references/shots/typography/countdown-arc-scatter.md",
+        "references/shots/typography/document-typewriter-reveal.md",
+        "references/shots/typography/flying-words.md",
+        "references/shots/typography/glitch-cycle.md",
+        "references/shots/typography/gradient-word-sweep.md",
+        "references/shots/typography/lead-word-zoom-assemble.md",
+        "references/shots/typography/marker-underline-title.md",
+        "references/shots/typography/outline-word-fill.md",
+        "references/shots/typography/paper-title-card.md",
+        "references/shots/typography/pill-chip-slot-cycle-handled.md",
+        "references/shots/typography/pill-slot-cycle.md",
+        "references/shots/typography/text-column-converge.md",
+        "references/shots/typography/title-demote-to-label.md",
+        "references/shots/typography/type-assembly-moves.md",
+        "references/shots/typography/type-entrance-moves.md",
+        "references/shots/typography/type-rhythm-sync.md",
+        "references/shots/typography/typewriter-moves.md",
+        "references/shots/typography/vertical-word-roll-blur-cycle.md",
+        "references/shots/typography/word-relay-filmstrip.md",
+        "references/shots/typography/word-relay-geometry.md",
+        "references/shots/ui-entrance/avatar-bracket-carousel.md",
+        "references/shots/ui-entrance/bezier-source-converge-merge.md",
+        "references/shots/ui-entrance/card-stack.md",
+        "references/shots/ui-entrance/carousel-3d.md",
+        "references/shots/ui-entrance/cloner-depth-echo.md",
+        "references/shots/ui-entrance/deck-deal-flyin.md",
+        "references/shots/ui-entrance/doc-park-left-pill-deal.md",
+        "references/shots/ui-entrance/draw-svg-trace.md",
+        "references/shots/ui-entrance/element-body-moves.md",
+        "references/shots/ui-entrance/integration-hub-map.md",
+        "references/shots/ui-entrance/list-reveal.md",
+        "references/shots/ui-entrance/list-stack-press.md",
+        "references/shots/ui-entrance/neon-frame-forerun.md",
+        "references/shots/ui-entrance/neon-frame-orbit-drop.md",
+        "references/shots/ui-entrance/page-waterfall-wall.md",
+        "references/shots/ui-entrance/product-card-progressive-assemble.md",
+        "references/shots/ui-entrance/radial-wave.md",
+        "references/shots/ui-entrance/research-card-stack-scroll.md",
+        "references/shots/ui-entrance/row-embed.md",
+        "references/shots/ui-entrance/value-stagger-gradient.md",
+        "references/shots/ui-entrance/wall-reveal-moves.md",
+        "references/sound-design.md",
+        "references/workbench.md"
+      ],
+      "state_files": []
+    },
+    "instruction_specs": [
+      {
+        "id": "doc_SKILL_md",
+        "file_path": "SKILL.md",
+        "layer_kind": "skill_spec",
+        "line_count": 287,
+        "recommended_max_lines": 150,
+        "within_line_budget": false,
+        "has_mandatory_commands": true,
+        "has_must_never_pairs": true,
+        "points_instead_of_copying": true,
+        "provenance": "code_confirmed",
+        "unknown_extensions": {}
+      }
+    ],
+    "guardrail_tiers": {
+      "auto_allow": [],
+      "hitl_confirm": [],
+      "hard_block": []
+    },
+    "conformity_rubric": [
+      {
+        "dimension": "docs_spec",
+        "label": "规范文档 (低熵与分层披露)",
+        "status": "partial",
+        "evidence": [
+          "SKILL.md (287 行)",
+          "references/aesthetic-rules.md",
+          "references/final-review.md",
+          "references/guided-free-creation.md"
+        ],
+        "anti_patterns": [
+          "SKILL.md 达 287 行，超出 150 行精简预算"
+        ],
+        "recommendation": "新增或精简根目录 AGENTS.md (<=150 行)，下沉细则至 .agent/rules/ 与 docs/agent/。"
+      },
+      {
+        "dimension": "deterministic_enforcement",
+        "label": "约束手段 (确定性优先)",
+        "status": "unqualified",
+        "evidence": [],
+        "anti_patterns": [
+          "未配置 .agent/hooks/、hooks/ 或 scripts/*guard* 确定性钩子",
+          "未发现 typecheck/lint 静态检查脚本或 Sandbox 声明"
+        ],
+        "recommendation": "用 typecheck/lint 与 .agent/hooks/ 硬门禁替代 Prompt 软叮嘱。"
+      },
+      {
+        "dimension": "completion_criteria",
+        "label": "完成标准 (验收闭环与熔断)",
+        "status": "qualified",
+        "evidence": [
+          "package.json:test",
+          "package.json:test:watch",
+          "max_retries=2, fallback=halt_and_report"
+        ],
+        "anti_patterns": [],
+        "recommendation": "任务绑定可执行校验信号，且具备失败重试上限与人工接管(HITL)熔断。"
+      },
+      {
+        "dimension": "long_task_management",
+        "label": "长任务管理 (上下文隔离与状态外置)",
+        "status": "partial",
+        "evidence": [
+          "context_boundaries=3, max_turns=25",
+          "agent_final_reviewer(inherits_parent_history=false)"
+        ],
+        "anti_patterns": [
+          "缺少 PROGRESS.md / manifest 等外部状态持久化载体"
+        ],
+        "recommendation": "配置 Subagent 隔离高噪操作，并将阶段进度写入 PROGRESS.md 或状态看板 JSON。"
+      },
+      {
+        "dimension": "evolution_mechanism",
+        "label": "演进方式 (错题沉淀为 Rule/Hook/Eval)",
+        "status": "unqualified",
+        "evidence": [],
+        "anti_patterns": [
+          "缺少回归用例集 (.agent/evals/ 或 evals/evals.json)",
+          "缺少把踩坑经验沉淀为 Rule/Hook 的机制"
+        ],
+        "recommendation": "每次 Agent 犯错后，应沉淀一条 .agent/rules/*、Hook 或 evals/evals.json 回归用例。"
+      }
+    ],
+    "unknown_extensions": {}
+  },
+  "unknown_extensions": {}
+}

@@ -1,0 +1,12 @@
+# Harness runtime configuration
+budget_and_recovery:
+  max_turns: 25
+  max_retries: 2
+  checkpoint_strategy: per_subflow_end
+  fallback_behavior: halt_and_report
+
+sandbox:
+  fs_write_roots:
+    - ./src
+    - ./tests
+  network_mode: disabled

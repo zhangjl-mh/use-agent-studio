@@ -1,0 +1,110 @@
+{
+  "schema_version": "2.0.0",
+  "revision_id": "rev_0001",
+  "bindings": [
+    {
+      "id": "bind_skill_survey",
+      "blueprint_path": "$.topology.skills[id=skill_survey]",
+      "file_path": "skills/codebase-survey/SKILL.md",
+      "governance_zone": "managed_declarative",
+      "anchor": {
+        "type": "markdown_frontmatter_and_body",
+        "keys": ["name", "description", "trigger_mode"],
+        "include_body": false
+      },
+      "contract_hash": "pending",
+      "content_hash": "pending",
+      "tier0_patchable": true,
+      "editable_keys": ["description", "trigger_mode"],
+      "field_map": {
+        "name": "name",
+        "description": "description",
+        "trigger_mode": "trigger_mode"
+      }
+    },
+    {
+      "id": "bind_budget",
+      "blueprint_path": "$.harness_policy_matrix.budget_and_recovery",
+      "file_path": "config/harness.yaml",
+      "governance_zone": "managed_declarative",
+      "anchor": {
+        "type": "yaml_path",
+        "path": ["budget_and_recovery"]
+      },
+      "contract_hash": "pending",
+      "content_hash": "pending",
+      "tier0_patchable": true,
+      "editable_keys": ["max_turns", "max_retries"],
+      "field_map": {
+        "max_turns": "max_turns",
+        "max_retries": "max_retries",
+        "checkpoint_strategy": "checkpoint_strategy",
+        "fallback_behavior": "fallback_behavior"
+      }
+    },
+    {
+      "id": "bind_sandbox",
+      "blueprint_path": "$.harness_policy_matrix.sandbox_policies[id=sbx_default]",
+      "file_path": "config/harness.yaml",
+      "governance_zone": "managed_declarative",
+      "anchor": {
+        "type": "yaml_path",
+        "path": ["sandbox"]
+      },
+      "contract_hash": "pending",
+      "content_hash": "pending",
+      "tier0_patchable": false,
+      "field_map": {
+        "fs_write_roots": "fs_write_roots",
+        "network_mode": "network_mode"
+      }
+    },
+    {
+      "id": "bind_perm_shell",
+      "blueprint_path": "$.harness_policy_matrix.tool_permissions[id=perm_tool_shell]",
+      "file_path": "config/mcp-policy.json",
+      "governance_zone": "managed_declarative",
+      "anchor": {
+        "type": "json_pointer",
+        "pointer": "/permissions/tool_shell"
+      },
+      "contract_hash": "pending",
+      "content_hash": "pending",
+      "tier0_patchable": true,
+      "editable_keys": ["timeout_ms"],
+      "field_map": {
+        "access": "access",
+        "risk_level": "risk_level",
+        "timeout_ms": "timeout_ms"
+      }
+    },
+    {
+      "id": "bind_hook_path_guard",
+      "blueprint_path": "$.harness_policy_matrix.hooks[id=hook_path_guard]",
+      "file_path": "src/hooks/path-guard.ts",
+      "governance_zone": "anchored_code",
+      "anchor": {
+        "type": "ast_symbol",
+        "symbol": "validatePathGuard",
+        "signature_only": false
+      },
+      "contract_hash": "pending",
+      "content_hash": "pending",
+      "tier0_patchable": false
+    },
+    {
+      "id": "bind_agent_main",
+      "blueprint_path": "$.topology.agents[id=agent_main]",
+      "file_path": "src/agent.ts",
+      "governance_zone": "anchored_code",
+      "anchor": {
+        "type": "ast_symbol",
+        "symbol": "runSamplePlan",
+        "signature_only": false
+      },
+      "contract_hash": "pending",
+      "content_hash": "pending",
+      "tier0_patchable": false
+    }
+  ]
+}

@@ -1,0 +1,375 @@
+{
+  "schema_version": "2.0.0",
+  "revision_id": "rev_0001",
+  "bindings": [
+    {
+      "id": "bind_skill_video_shotcraft",
+      "blueprint_path": "$.topology.skills[id=skill_video_shotcraft]",
+      "file_path": "SKILL.md",
+      "governance_zone": "managed_declarative",
+      "anchor": {
+        "type": "markdown_frontmatter_and_body",
+        "keys": [
+          "name",
+          "description"
+        ],
+        "include_body": false
+      },
+      "contract_hash": "sha256:26af339b6c579e779d4cd0bac2b7d05317dd3e27591eb66f9a03287157408606",
+      "content_hash": "sha256:26af339b6c579e779d4cd0bac2b7d05317dd3e27591eb66f9a03287157408606",
+      "tier0_patchable": true,
+      "editable_keys": [
+        "description"
+      ],
+      "field_map": {
+        "name": "name",
+        "description": "description"
+      },
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_sfx_source",
+      "blueprint_path": "$.topology.tools[id=tool_sfx_source]",
+      "file_path": "assets/scripts/sfx-source.py",
+      "governance_zone": "anchored_code",
+      "anchor": {
+        "type": "file_whole"
+      },
+      "contract_hash": "sha256:1b6d5b71a64f1c288058360cc00caee365f2d04fef54be0b38befb654b57ce90",
+      "content_hash": "sha256:1b6d5b71a64f1c288058360cc00caee365f2d04fef54be0b38befb654b57ce90",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_capture_template",
+      "blueprint_path": "$.topology.tools[id=tool_capture_template]",
+      "file_path": "assets/scripts/capture-template.mjs",
+      "governance_zone": "anchored_code",
+      "anchor": {
+        "type": "file_whole"
+      },
+      "contract_hash": "sha256:4842ead50dab13cb34ed0f9891fddbf38b4a7e0c127eaae50fabe59771f90910",
+      "content_hash": "sha256:4842ead50dab13cb34ed0f9891fddbf38b4a7e0c127eaae50fabe59771f90910",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_workbench_open",
+      "blueprint_path": "$.topology.tools[id=tool_workbench_open]",
+      "file_path": "workbench/scripts/open.mjs",
+      "governance_zone": "anchored_code",
+      "anchor": {
+        "type": "file_whole"
+      },
+      "contract_hash": "sha256:b5a9ccf7c451f419cb1fd5958461e6ab1dd62d2952e6e218f16a3fd4ff23db14",
+      "content_hash": "sha256:b5a9ccf7c451f419cb1fd5958461e6ab1dd62d2952e6e218f16a3fd4ff23db14",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_workbench_parity",
+      "blueprint_path": "$.topology.tools[id=tool_workbench_parity]",
+      "file_path": "workbench/scripts/parity.mjs",
+      "governance_zone": "anchored_code",
+      "anchor": {
+        "type": "file_whole"
+      },
+      "contract_hash": "sha256:32683ef1e89ec7d788a16d1ed5f22ba6adb22a5b20fbb6949d87bc34d6fbb432",
+      "content_hash": "sha256:32683ef1e89ec7d788a16d1ed5f22ba6adb22a5b20fbb6949d87bc34d6fbb432",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_smoke_render_demos",
+      "blueprint_path": "$.topology.tools[id=tool_smoke_render_demos]",
+      "file_path": "assets/scripts/smoke-render-demos.py",
+      "governance_zone": "anchored_code",
+      "anchor": {
+        "type": "file_whole"
+      },
+      "contract_hash": "sha256:6ac814238b8253546bde02b2676251e73bc59191496c871e2ec5487610fc3919",
+      "content_hash": "sha256:6ac814238b8253546bde02b2676251e73bc59191496c871e2ec5487610fc3919",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_jianying_export",
+      "blueprint_path": "$.topology.tools[id=tool_jianying_export]",
+      "file_path": "jianying-export/mac_draft.py",
+      "governance_zone": "anchored_code",
+      "anchor": {
+        "type": "file_whole"
+      },
+      "contract_hash": "sha256:6680063c28e484f4df02475428e3bcd2cd7ed4ef65aa0dd0160d13aac6142f5e",
+      "content_hash": "sha256:6680063c28e484f4df02475428e3bcd2cd7ed4ef65aa0dd0160d13aac6142f5e",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_upload_post",
+      "blueprint_path": "$.topology.tools[id=tool_upload_post]",
+      "file_path": "publish/upload_post.py",
+      "governance_zone": "anchored_code",
+      "anchor": {
+        "type": "file_whole"
+      },
+      "contract_hash": "sha256:afab12bf65c79c016aa833b1b7c5defdd9e04f521f1135df7f81507cd98afa3c",
+      "content_hash": "sha256:afab12bf65c79c016aa833b1b7c5defdd9e04f521f1135df7f81507cd98afa3c",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_agent_host_router",
+      "blueprint_path": "$.topology.agents[id=agent_host_router]",
+      "file_path": "SKILL.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 SKILL.md 任务范围判定与四种用法推断的宿主路由角色"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_agent_director_producer",
+      "blueprint_path": "$.topology.agents[id=agent_director_producer]",
+      "file_path": "references/pipeline.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 pipeline.md / guided-free-creation.md / TEMPLATE.md 推断的主制作角色"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_agent_final_reviewer",
+      "blueprint_path": "$.topology.agents[id=agent_final_reviewer]",
+      "file_path": "references/final-review.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 SKILL.md 与 final-review.md 推断的干净上下文独立终检 Subagent"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_remotion_cli",
+      "blueprint_path": "$.topology.tools[id=tool_remotion_cli]",
+      "file_path": "references/pipeline.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "文档声明的宿主 Remotion CLI 调用"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_ffmpeg_ffprobe",
+      "blueprint_path": "$.topology.tools[id=tool_ffmpeg_ffprobe]",
+      "file_path": "references/sfx-sourcing.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "文档与脚本依赖的系统 ffmpeg/ffprobe 能力"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_tool_librosa_beatsync",
+      "blueprint_path": "$.topology.tools[id=tool_librosa_beatsync]",
+      "file_path": "references/music-beat-sync.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "文档定义的按需 uv run librosa+scipy 节拍分析流程"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_task_triage",
+      "blueprint_path": "$.topology.subflows[id=subflow_task_triage]",
+      "file_path": "SKILL.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 SKILL.md 任务范围与三种完整宣传片模式推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_sfx_audio",
+      "blueprint_path": "$.topology.subflows[id=subflow_sfx_audio]",
+      "file_path": "references/sfx-sourcing.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 references/sfx-sourcing.md 与 sound-design.md 推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_guided_cocreation",
+      "blueprint_path": "$.topology.subflows[id=subflow_guided_cocreation]",
+      "file_path": "references/guided-free-creation.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 references/guided-free-creation.md 共同创作节点推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_template_inkpress",
+      "blueprint_path": "$.topology.subflows[id=subflow_template_inkpress]",
+      "file_path": "template/TEMPLATE.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 template/TEMPLATE.md 换产品复现指南推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_single_shot",
+      "blueprint_path": "$.topology.subflows[id=subflow_single_shot]",
+      "file_path": "SKILL.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 SKILL.md 单镜头/例外二与 gallery/api/library.json 推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_stage_0_1",
+      "blueprint_path": "$.topology.subflows[id=subflow_stage_0_1]",
+      "file_path": "references/pipeline.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 references/pipeline.md 阶段 0-1 推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_stage_2_3",
+      "blueprint_path": "$.topology.subflows[id=subflow_stage_2_3]",
+      "file_path": "references/pipeline.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 references/pipeline.md 阶段 2-3 推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_stage_4",
+      "blueprint_path": "$.topology.subflows[id=subflow_stage_4]",
+      "file_path": "references/pipeline.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 references/pipeline.md 阶段 4 推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_stage_5",
+      "blueprint_path": "$.topology.subflows[id=subflow_stage_5]",
+      "file_path": "references/pipeline.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 references/pipeline.md 阶段 5 推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_stage_6_7",
+      "blueprint_path": "$.topology.subflows[id=subflow_stage_6_7]",
+      "file_path": "references/pipeline.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 references/pipeline.md 阶段 6-7 推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_independent_review",
+      "blueprint_path": "$.topology.subflows[id=subflow_independent_review]",
+      "file_path": "references/final-review.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 references/final-review.md 与 aesthetic-rules.md 推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    },
+    {
+      "id": "bind_subflow_delivery_extensions",
+      "blueprint_path": "$.topology.subflows[id=subflow_delivery_extensions]",
+      "file_path": "references/workbench.md",
+      "governance_zone": "inferred_readonly",
+      "anchor": {
+        "type": "unanchored_inferred",
+        "note": "从 references/workbench.md、jianying-export.md 与 publish-upload-post.md 推断"
+      },
+      "contract_hash": "inferred",
+      "content_hash": "inferred",
+      "tier0_patchable": false,
+      "unknown_extensions": {}
+    }
+  ],
+  "unknown_extensions": {}
+}
