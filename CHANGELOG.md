@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.4 - 2026-12-04
+
+- **消除「产物落后于源码」的静默故障**：新增 [build-freshness.mjs](scripts/lib/build-freshness.mjs) 纯函数（`assessBuildFreshness` / `newestSourceMtime`），[studio.mjs](scripts/studio.mjs) 转发前据此自检 `web/dist-server`：缺失或比 `web/server/**` 旧时自动执行 `npm run build:server` 并复检，重建失败即退出；新增 `--no-auto-build` 供 CI 显式关闭。此前 `dist-server` 被 `web/.gitignore` 忽略，改完 TS 忘记重建会让 CLI 静默运行旧逻辑。
+- **沉淀 subflow id 关键词路由陷阱**：[flowchart-design.md](references/flowchart-design.md) 新增 §5，明示 `graph-mapper.ts` 按 `triage` / `review` / `delivery` / `kind:"loop"` 决定卡片形态，并列出「无出边自动连门禁」「门禁自动补打回」两条隐式行为——把正常阶段的循环误标为 `kind:"loop"` 会顶掉真正的终检门禁。
+- **量出列数与字号的算术约束**：同文档新增 §6，记录 `5` 列在 `1680px` 视口下 `fitView` 实测缩放 `0.71`（卡内正文约 `8px`），明确轻量级 Skill 优先 `≤4` 列、必要时压缩 `summary_zh`。
+- **补齐回归与澄清口径**：新增 [studio-cli-freshness.test.ts](web/tests/studio-cli-freshness.test.ts) 4 条用例（缺失 / 过期 / 新鲜 / 忽略 `node_modules` 与非源码后缀）；[SKILL.md](SKILL.md) 明确双门禁的审计对象不同（`parse-purity-guard` 审目标工程、`skill-hygiene-check` 只自检本技能）；[AGENTS.md](AGENTS.md) 与 [parsers-and-guards.md](.agent/rules/parsers-and-guards.md) 补入自动重建纪律与 hooks 未接线时以手动命令为准。
+
 ## 0.3.3 - 2026-12-03
 
 - **单线到底的流程图与卡内原位展开角色工具**：响应用户“能否放在一条线路上”的交互反馈，[ArchitectureCanvas.tsx](web/client/perspectives/architecture/ArchitectureCanvas.tsx)、[StudioNodeCard.tsx](web/client/perspectives/architecture/StudioNodeCard.tsx) 与 [graph-mapper.ts](web/client/perspectives/architecture/graph-mapper.ts) 将 `展开角色工具` 改为在当前单行流程卡片内部原位展开对应角色与工具职责摘要（并放宽胶囊数量上限至 `4` 个），彻底消除点击后在画布下方另起三层依赖树的问题；同时将 `use-littlecool-and-xingxing` 蓝图收敛为 `01 → 02 ↔ 03 → 04` 纯单线 4 阶段模型并更新规范文档与回归单测。
@@ -32,6 +39,7 @@
 ## 0.1.0 - 2026-12-02
 
 - 初始化 `use-agent-studio` 技能规范与标准目录结构（`web/`、`service/`、`harness/`、`references/`、`agents/`、`governance.yaml`）。
+  - 注：`service/` 与 `harness/` 已于 `0.2.0` 起统一收敛进 `web/`（`server/` + `tests/`），当时路径仅作历史记录。
 - 拆分并实现 **Skills / Agent / Harness** 三路独立确定性解析器（`service/src/parsers/`）与 `studio scan` 命令。
 - 内置 4 项技能自身 Harness 门禁脚本（`parse_purity_guard`、`scope_tamper_guard`、`align_verify_guard`、`skill_hygiene_check`）。
 - 落地 `web/` 极简三工作面可视化工作台（导图态/流程态、Spotlight、上下文视野、Harness 护栏与 `@pierre/diffs` 合入台）。

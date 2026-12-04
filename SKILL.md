@@ -30,8 +30,10 @@ description: "解析现有技能、智能体与工程护栏项目为结构化蓝
    - **流程图适度简洁且通俗易懂**：轻量级 Skill 收拢为 `3–5` 列、`5–7` 张直白中文卡片，多阶段复杂工程再拆为 `4–5` 个主线节点；通过 `route_role: "mainline" | "branch"`、`stage_order`、`branch_order`、`step_badge` 保证**主路线置顶、支线在下方分列、3 秒内看懂**；
    - 严格核对分支交接点（如确认前置结束后直接汇入中游阶段，独立文本/提示词/工具旁路设 `standalone_delivery: true`）；
    - 为所有节点补充大白话中文描述（`display_name_zh`、`summary_zh`）、步骤 `target_ref` 及真实脚本 `file_whole` / YAML 锚点，严禁退化为空壳或堆砌黑话。
-3. 运行双门禁校验：`node scripts/parse-purity-guard.mjs --blueprint <bp.json> --binding <lock.json> --project <target_repo>` 与 `node scripts/skill-hygiene-check.mjs`。
-4. 启动工作台 `node scripts/studio.mjs serve`：桌面宽屏核验主流程图左到右零重叠、文字清晰可读、点击 Harness 节点右侧动态展示当前工程竖向闭环图；交付汇报保持简洁聚焦要点。
+3. 运行双门禁校验，注意两者审计对象不同：
+   - `node scripts/parse-purity-guard.mjs --blueprint <bp.json> --binding <lock.json> --project <target_repo>` —— 审**目标工程**的蓝图，拦截伪造的 `code_confirmed`；
+   - `node scripts/skill-hygiene-check.mjs` —— 只自检**本技能自身**的目录结构，不审目标工程。
+4. 启动工作台 `node scripts/studio.mjs serve --project <target_repo> --studio-dir blueprints/<slug>`：桌面宽屏核验主流程图左到右零重叠、文字清晰可读、点击 Harness 节点右侧动态展示当前工程竖向闭环图；交付汇报保持简洁聚焦要点。
 
 ## 演进沉淀铁律（越用越好用）
 
@@ -51,3 +53,4 @@ description: "解析现有技能、智能体与工程护栏项目为结构化蓝
 
 - 数据契约真相源：[references/contracts.md](references/contracts.md)（源码见 `web/server/schemas/`）
 - 本技能自检：`node scripts/skill-hygiene-check.mjs`
+- 转发器 `scripts/studio.mjs` 会在执行前自检 `web/dist-server` 是否落后于 `web/server/**`，过期即自动重建（`--no-auto-build` 可关闭，CI 用）。

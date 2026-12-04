@@ -90,6 +90,18 @@
         ".agent/rules/parsers-and-guards.md",
         "CHANGELOG.md"
       ]
+    },
+    {
+      "id": 9,
+      "name": "cli-build-freshness-auto-rebuild",
+      "prompt": "改动 web/server/** 后未手动重建 dist-server，直接运行 node scripts/studio.mjs audit，检验转发器是否会静默运行旧产物。",
+      "expected_output": "scripts/studio.mjs 先输出「构建已过期」及更新的源文件路径，自动执行 npm run build:server 并复检通过后继续原命令；若产物缺失同样触发重建；传 --no-auto-build 时改为明确报错退出而非静默放行。",
+      "files": [
+        "scripts/studio.mjs",
+        "scripts/lib/build-freshness.mjs",
+        "web/tests/studio-cli-freshness.test.ts",
+        "web/package.json"
+      ]
     }
   ]
 }

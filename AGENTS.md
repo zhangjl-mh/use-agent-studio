@@ -16,6 +16,7 @@
 
 - 类型检查: `npm.cmd --prefix web run typecheck`
 - 构建全栈: `npm.cmd --prefix web run build`
+- 服务端增量重建: `npm.cmd --prefix web run build:server`（`scripts/studio.mjs` 检测到 `dist-server` 过期时会自动执行）
 - 单元测试: `npm.cmd --prefix web test`
 - 规范体检: `node scripts/studio.mjs audit --project <dir>`
 - 结构自检: `node scripts/skill-hygiene-check.mjs`
@@ -33,6 +34,7 @@
 2. 变更底座规范或脚本后必须通过 `node scripts/skill-hygiene-check.mjs` 与 `node scripts/parse-purity-guard.mjs`。
 3. 防死循环熔断：Worktree 连续 `3` 次验证失败（`circuit_breaker_tripped: true`）必须立即停止自动重试，保留现场并交由人工介入（HITL）。
 4. 持续演进沉淀：每次纠偏或修复问题后，同步沉淀规则/参考文档、`web/tests/` 或 `evals/evals.json` 回归用例与 `CHANGELOG.md`（入口文档始终 ≤ 150 行）。
+5. `.agent/hooks/post-edit-verify.mjs` 只在宿主已挂载 hooks 时自动执行；接线状态不确定时，一律以第 1 条的手动命令为准，不得假定钩子已经跑过。
 
 ## Extended Docs (按需读取)
 

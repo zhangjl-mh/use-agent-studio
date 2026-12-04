@@ -1,0 +1,180 @@
+{
+  "schema_version": "2.0.0",
+  "revision_id": "rev_0001",
+  "target_paradigm": "skill-harness-native",
+  "topology": {
+    "agents": [
+      {
+        "id": "agent_host_router",
+        "name": "宿主调度路由 (Skill Host)",
+        "kind": "router",
+        "model_profile": "host_default",
+        "system_prompt_summary": "按 grilling 触发指令分流任务，并协调引用文档与本地脚本执行。",
+        "skill_refs": [
+          "skill_grilling"
+        ],
+        "tool_refs": [],
+        "subagent_refs": [],
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "SKILL.md"
+          ]
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "skill_grilling",
+        "name": "grilling",
+        "description": "Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.",
+        "trigger_mode": "progressive_disclosure",
+        "trigger_condition": "Load on demand from description match",
+        "allowed_tools": [],
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "skill_layer": "root_skill",
+          "has_governance_yaml": false,
+          "has_openai_yaml": true
+        }
+      }
+    ],
+    "tools": [],
+    "subflows": [],
+    "edges": [
+      {
+        "id": "edge_host_load_skill",
+        "source": "agent_host_router",
+        "target": "skill_grilling",
+        "kind": "skill_load",
+        "condition": "渐进加载 SKILL.md 入口指令",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      }
+    ]
+  },
+  "state_context_contract": {
+    "shared_state_fields": [],
+    "context_boundaries": [
+      {
+        "target_id": "agent_host_router",
+        "inherits_parent_history": false,
+        "visible_skills": [
+          "skill_grilling"
+        ],
+        "injected_artifacts": [],
+        "unknown_extensions": {}
+      }
+    ]
+  },
+  "harness_policy_matrix": {
+    "tool_permissions": [],
+    "sandbox_policies": [],
+    "hooks": [],
+    "budget_and_recovery": {
+      "max_turns": 25,
+      "max_retries": 2,
+      "checkpoint_strategy": "per_subflow_end",
+      "fallback_behavior": "halt_and_report",
+      "unknown_extensions": {}
+    }
+  },
+  "harness_engineering": {
+    "overall_score": 20,
+    "qualified_count": 0,
+    "layers_inventory": {
+      "entry_specs": [],
+      "rules": [],
+      "skills": [
+        "SKILL.md"
+      ],
+      "hooks": [],
+      "evals": [],
+      "extended_docs": [],
+      "state_files": []
+    },
+    "instruction_specs": [
+      {
+        "id": "doc_SKILL_md",
+        "file_path": "SKILL.md",
+        "layer_kind": "skill_spec",
+        "line_count": 31,
+        "recommended_max_lines": 150,
+        "within_line_budget": true,
+        "has_mandatory_commands": false,
+        "has_must_never_pairs": false,
+        "points_instead_of_copying": true,
+        "provenance": "code_confirmed",
+        "unknown_extensions": {}
+      }
+    ],
+    "guardrail_tiers": {
+      "auto_allow": [],
+      "hitl_confirm": [],
+      "hard_block": []
+    },
+    "conformity_rubric": [
+      {
+        "dimension": "docs_spec",
+        "label": "规范文档 (低熵与分层披露)",
+        "status": "partial",
+        "evidence": [
+          "SKILL.md (31 行)"
+        ],
+        "anti_patterns": [
+          "SKILL.md 缺少可执行的验证/构建命令",
+          "SKILL.md 缺少正面(MUST)与负面(NEVER/严禁)成对约束"
+        ],
+        "recommendation": "新增或精简根目录 AGENTS.md (<=150 行)，下沉细则至 .agent/rules/ 与 docs/agent/。"
+      },
+      {
+        "dimension": "deterministic_enforcement",
+        "label": "约束手段 (确定性优先)",
+        "status": "unqualified",
+        "evidence": [],
+        "anti_patterns": [
+          "未配置 .agent/hooks/、hooks/ 或 scripts/*guard* 确定性钩子",
+          "未发现 typecheck/lint 静态检查脚本或 Sandbox 声明"
+        ],
+        "recommendation": "用 typecheck/lint 与 .agent/hooks/ 硬门禁替代 Prompt 软叮嘱。"
+      },
+      {
+        "dimension": "completion_criteria",
+        "label": "完成标准 (验收闭环与熔断)",
+        "status": "unqualified",
+        "evidence": [
+          "max_retries=2, fallback=halt_and_report"
+        ],
+        "anti_patterns": [
+          "缺少可自动执行、退出码可判定的单测或回归 Eval 验收信号"
+        ],
+        "recommendation": "补全 test/verify 命令与连续失败熔断机制，禁止口头自证完成。"
+      },
+      {
+        "dimension": "long_task_management",
+        "label": "长任务管理 (上下文隔离与状态外置)",
+        "status": "partial",
+        "evidence": [
+          "context_boundaries=1, max_turns=25"
+        ],
+        "anti_patterns": [
+          "缺少 PROGRESS.md / manifest 等外部状态持久化载体"
+        ],
+        "recommendation": "配置 Subagent 隔离高噪操作，并将阶段进度写入 PROGRESS.md 或状态看板 JSON。"
+      },
+      {
+        "dimension": "evolution_mechanism",
+        "label": "演进方式 (错题沉淀为 Rule/Hook/Eval)",
+        "status": "unqualified",
+        "evidence": [],
+        "anti_patterns": [
+          "缺少回归用例集 (.agent/evals/ 或 evals/evals.json)",
+          "缺少把踩坑经验沉淀为 Rule/Hook 的机制"
+        ],
+        "recommendation": "每次 Agent 犯错后，应沉淀一条 .agent/rules/*、Hook 或 evals/evals.json 回归用例。"
+      }
+    ],
+    "unknown_extensions": {}
+  },
+  "unknown_extensions": {}
+}

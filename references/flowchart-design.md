@@ -44,3 +44,28 @@
 - 任何与安全护栏、质量门禁、生命周期钩子、沙箱隔离、工具权限或预算熔断相关的节点（`isReviewGate`、`hook`、`budget_recovery`、`sandbox_policy`、`tool_permission`），点击后右侧 `InspectorDrawer` 顶部 MUST 渲染 [HarnessVerticalFlow.tsx](../web/client/components/HarnessVerticalFlow.tsx) **竖向闭环流程图**：
   - 节点自上而下串联：`送审/自检输入` → `质量门禁核验（动态读取当前 subflow.steps）` → `5层体检/预算熔断` → 双分支结果卡（动态读取 `fallback` 目标与交付目标，**严禁硬编码特定工程如 `FinalReviewer` 或 `5198` 的文案**）。
 - 右侧同时提供直达 `Harness 体检` 5 层评分台的入口及锚定脚本的源码切片预览。
+
+## 5. subflow id 关键词路由陷阱（建模必读）
+
+[graph-mapper.ts](../web/client/perspectives/architecture/graph-mapper.ts) 的 Case A（`subflows.length > 0 && skills.length > 0`）**按 id 关键词决定卡片形态**，而不是按 `route_role`。命名踩坑会静默改变整张图的语义：
+
+| id 关键词 / 条件 | 实际后果 | 踩坑示例 |
+|---|---|---|
+| 含 `triage` | 该 subflow **不单独出卡**，与 `skills[0]` 合并成「01 · 技能入口与分流」，其 `summary_zh` 变成入口卡副标题 | 把「前置确认」阶段命名为 `sf_triage_confirm`，结果它消失了 |
+| 含 `review` **或** `kind === "loop"` | 升级为橙色 Harness 门禁卡（`flowchart_harness`、强制虚线、点击下钻竖向流程） | **把正常阶段的循环标成 `kind: "loop"`，该阶段会顶掉真正的终检门禁** |
+| 含 `delivery` | 升级为交付卡（`flowchart_delivery`），并自动接收门禁的「通过交付」边 | 一个仅是收尾清理的阶段被迫承担交付语义 |
+| 无出边的 mainline / branch | 自动补一条「送审终检」边连到门禁 | 支线因此被错误串进主链，必须为每条支线显式给出边 |
+| 门禁无 `fallback` 出边 | 自动补「打回重修」，目标优先取 id 含 `stage_5` 的 mainline，否则 `mainlineFlows[0]` | 回修箭头指向了错误阶段 |
+
+**结论**：阶段内自带循环时，用 `kind: "sequential_with_retry"` 表达轮次，用 `kind: "fallback"` 的边表达回流；**只有真正的终检门禁才允许 id 含 `review` 或 `kind: "loop"`**。
+
+## 6. 列数与可读性的算术约束
+
+卡片固定 `276 × 188`（展开角色时 `316`），`fitView` 只能等比缩放，因此**列数直接决定正文字号**：
+
+- `4` 列（约 `4 × 276 + 3 × 90 ≈ 1370px`）→ `1440p` 屏幕缩放约 `0.95`，正文接近原字号，属于安全区；
+- `5` 列（约 `1740px`）→ `1680px` 视口实测缩放 `0.71`，卡内正文约 `8px`，标题尚可读、细节偏小；
+- `6` 列以上同样宽度下缩放到 `0.6` 以下，正文实际不可读。
+
+因此轻量级 Skill **优先控制在 `4` 列以内**；确有必要到 `5` 列时，须把卡片正文压到一句话（`summary_zh ≤ 40` 字），并在交付汇报中说明「宽屏 `1920px+` 方可获得最佳字号」。
+

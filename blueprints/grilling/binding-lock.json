@@ -1,0 +1,32 @@
+{
+  "schema_version": "2.0.0",
+  "revision_id": "rev_0001",
+  "bindings": [
+    {
+      "id": "bind_skill_grilling",
+      "blueprint_path": "$.topology.skills[id=skill_grilling]",
+      "file_path": "SKILL.md",
+      "governance_zone": "managed_declarative",
+      "anchor": {
+        "type": "markdown_frontmatter_and_body",
+        "keys": [
+          "name",
+          "description"
+        ],
+        "include_body": false
+      },
+      "contract_hash": "sha256:a6517a880735b55b337372bdf7d393214ef92496b3f5dc0dad22d1f46c39325f",
+      "content_hash": "sha256:a6517a880735b55b337372bdf7d393214ef92496b3f5dc0dad22d1f46c39325f",
+      "tier0_patchable": true,
+      "editable_keys": [
+        "description"
+      ],
+      "field_map": {
+        "name": "name",
+        "description": "description"
+      },
+      "unknown_extensions": {}
+    }
+  ],
+  "unknown_extensions": {}
+}

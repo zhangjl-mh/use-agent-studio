@@ -1,0 +1,549 @@
+{
+  "schema_version": "2.0.0",
+  "revision_id": "rev_0001",
+  "target_paradigm": "skill-harness-native",
+  "topology": {
+    "agents": [
+      {
+        "id": "agent_host_router",
+        "name": "宿主会话主持",
+        "kind": "router",
+        "model_profile": "host_default",
+        "system_prompt_summary": "承接待办事项，命中压测意图后加载 grilling，并主持这一问一答的压测会话。",
+        "skill_refs": [
+          "skill_grilling"
+        ],
+        "tool_refs": [],
+        "subagent_refs": [
+          "agent_fact_scout"
+        ],
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "SKILL.md"
+          ],
+          "source_doc": "SKILL.md"
+        }
+      },
+      {
+        "id": "agent_fact_scout",
+        "name": "事实侦察子代理",
+        "kind": "subagent",
+        "model_profile": "host_default",
+        "system_prompt_summary": "当提问需要文件、工具或环境里的事实支撑时，自己去查证并回填结论，不把查证工作丢给用户。",
+        "skill_refs": [],
+        "tool_refs": [],
+        "subagent_refs": [],
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "inferred_from": [
+            "SKILL.md"
+          ],
+          "source_doc": "SKILL.md"
+        }
+      }
+    ],
+    "skills": [
+      {
+        "id": "skill_grilling",
+        "name": "grilling",
+        "description": "Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.",
+        "trigger_mode": "progressive_disclosure",
+        "trigger_condition": "用户说要压测计划/决策/想法，或使用 grill 类触发词时按需加载",
+        "allowed_tools": [],
+        "provenance": "code_confirmed",
+        "unknown_extensions": {
+          "skill_layer": "root_skill",
+          "has_governance_yaml": false,
+          "has_openai_yaml": true,
+          "display_name_zh": "盘问式需求压测",
+          "summary_zh": "把用户的计划或决策当成一棵决策树，一轮一轮把能问的都问透，直到没有含糊处才允许动手。"
+        }
+      }
+    ],
+    "tools": [],
+    "subflows": [
+      {
+        "id": "sf_triage_scope",
+        "name": "入口：确认压测对象",
+        "kind": "conditional",
+        "steps": [
+          {
+            "id": "st_tri_1",
+            "name": "判断这句请求是不是在求压测（计划、决策或想法）",
+            "kind": "check",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "st_tri_2",
+            "name": "锁定本次要压测的对象与边界，不含糊扩大范围",
+            "kind": "transform",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "st_tri_3",
+            "name": "对象含糊就先追问一句，不替他假设",
+            "kind": "check",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 0,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "summary_zh": "先确认用户真要压测的是哪个计划或决策；对象含糊就先追问一句，不擅自替他假设前提。",
+          "source_doc": "SKILL.md"
+        }
+      },
+      {
+        "id": "sf_stage_tree_frontier",
+        "name": "拆决策树·算前沿",
+        "kind": "sequential",
+        "steps": [
+          {
+            "id": "st_tree_1",
+            "name": "把目标拆成决策树，每个决策挂出它下游的决策",
+            "kind": "transform",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "st_tree_2",
+            "name": "划出本轮前沿：前置已定、现在就能问的问题",
+            "kind": "check",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "st_tree_3",
+            "name": "答案依赖未决问题的一律押到后续轮，本轮不问",
+            "kind": "transform",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 0,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "route_role": "mainline",
+          "stage_order": 1,
+          "step_badge": "02 · 拆树算前沿",
+          "summary_zh": "把要压测的事拆成一棵决策树，只把「前置已定、现在就能问」的问题挑成本轮清单。",
+          "source_doc": "SKILL.md"
+        }
+      },
+      {
+        "id": "sf_stage_round_ask",
+        "name": "一轮问完前沿",
+        "kind": "sequential",
+        "steps": [
+          {
+            "id": "st_ask_1",
+            "name": "把本轮前沿逐个编号，一轮之内全部问完",
+            "kind": "transform",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "st_ask_2",
+            "name": "每题附上推荐答案，措辞让一句「是」就等于采纳",
+            "kind": "transform",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "st_ask_3",
+            "name": "需要环境事实就派子代理去查，不向用户索要",
+            "kind": "agent_call",
+            "target_ref": "agent_fact_scout",
+            "on_failure": "fallback",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 0,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "route_role": "mainline",
+          "stage_order": 2,
+          "step_badge": "03 · 一轮问完",
+          "summary_zh": "一次把当前前沿问完：逐条编号、每题给出推荐答案，让用户一句「是」就能确认。",
+          "source_doc": "SKILL.md"
+        }
+      },
+      {
+        "id": "sf_stage_reshape",
+        "name": "答后重塑·重算",
+        "kind": "sequential_with_retry",
+        "steps": [
+          {
+            "id": "st_rs_1",
+            "name": "收下用户答复，逐条落成已定决策",
+            "kind": "transform",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "st_rs_2",
+            "name": "顺着已定决策，长出新的下游问题",
+            "kind": "transform",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "st_rs_3",
+            "name": "重算前沿：空了就收尾，没空就再开一轮",
+            "kind": "check",
+            "on_failure": "retry",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 0,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "route_role": "mainline",
+          "stage_order": 3,
+          "step_badge": "04 · 回填重算",
+          "summary_zh": "用户答完就更新决策树、重算前沿；只要还有能问的，就回到提问再走一轮。",
+          "source_doc": "SKILL.md"
+        }
+      },
+      {
+        "id": "sf_review_consensus",
+        "name": "共识确认门禁",
+        "kind": "conditional",
+        "steps": [
+          {
+            "id": "st_gate_1",
+            "name": "逐条核对：每个分支都访问过、没有静默假设",
+            "kind": "check",
+            "on_failure": "fallback",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "st_gate_2",
+            "name": "请用户明确确认「我们已达共识」",
+            "kind": "approval",
+            "on_failure": "escalate",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "st_gate_3",
+            "name": "未获确认前不动手，只交结论与建议下一步",
+            "kind": "check",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 2,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "step_badge": "05 · 共识门禁",
+          "summary_zh": "前沿清空后请用户确认共识；没确认之前不执行任何改动，只交出压测结论与下一步。",
+          "source_doc": "SKILL.md"
+        }
+      },
+      {
+        "id": "sf_branch_fact_scout",
+        "name": "事实自查旁路",
+        "kind": "sequential",
+        "steps": [
+          {
+            "id": "st_bt_1",
+            "name": "派子代理去查文件、工具或环境里的既有事实",
+            "kind": "agent_call",
+            "target_ref": "agent_fact_scout",
+            "on_failure": "fallback",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "st_bt_2",
+            "name": "自己能查到的一律不向用户开口索要",
+            "kind": "check",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          },
+          {
+            "id": "st_bt_3",
+            "name": "把查到的结论回填到当前这一轮的问题里",
+            "kind": "transform",
+            "on_failure": "abort",
+            "unknown_extensions": {}
+          }
+        ],
+        "max_retries": 0,
+        "provenance": "ai_inferred",
+        "unknown_extensions": {
+          "route_role": "branch",
+          "branch_order": 1,
+          "step_badge": "旁路 · 事实自查",
+          "summary_zh": "需要事实支撑时自己派子代理去查，不打断用户；查到的结论直接回填当前提问。",
+          "source_doc": "SKILL.md"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "edge_host_load_skill",
+        "source": "agent_host_router",
+        "target": "skill_grilling",
+        "kind": "skill_load",
+        "condition": "命中压测意图后按需加载",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_skill_triage",
+        "source": "skill_grilling",
+        "target": "sf_triage_scope",
+        "kind": "skill_load",
+        "condition": "开始压测",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_triage_tree",
+        "source": "sf_triage_scope",
+        "target": "sf_stage_tree_frontier",
+        "kind": "handoff",
+        "condition": "对象已锁定",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_tree_ask",
+        "source": "sf_stage_tree_frontier",
+        "target": "sf_stage_round_ask",
+        "kind": "handoff",
+        "condition": "开始提问",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_ask_reshape",
+        "source": "sf_stage_round_ask",
+        "target": "sf_stage_reshape",
+        "kind": "handoff",
+        "condition": "收齐答复",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_reshape_ask",
+        "source": "sf_stage_reshape",
+        "target": "sf_stage_round_ask",
+        "kind": "fallback",
+        "condition": "还有下一轮",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_reshape_gate",
+        "source": "sf_stage_reshape",
+        "target": "sf_review_consensus",
+        "kind": "handoff",
+        "condition": "前沿已空",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_gate_reshape",
+        "source": "sf_review_consensus",
+        "target": "sf_stage_reshape",
+        "kind": "fallback",
+        "condition": "仍有分歧",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_ask_branch",
+        "source": "sf_stage_round_ask",
+        "target": "sf_branch_fact_scout",
+        "kind": "conditional",
+        "condition": "要查事实",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      },
+      {
+        "id": "edge_branch_ask",
+        "source": "sf_branch_fact_scout",
+        "target": "sf_stage_round_ask",
+        "kind": "handoff",
+        "condition": "回填本轮",
+        "provenance": "ai_inferred",
+        "unknown_extensions": {}
+      }
+    ]
+  },
+  "state_context_contract": {
+    "shared_state_fields": [
+      {
+        "key": "design_tree",
+        "type": "tree",
+        "writers": [
+          "sf_stage_tree_frontier",
+          "sf_stage_reshape"
+        ],
+        "readers": [
+          "sf_stage_round_ask",
+          "sf_review_consensus"
+        ],
+        "description": "被压测事项的决策树：已定决策挂出下游决策。",
+        "unknown_extensions": {}
+      },
+      {
+        "key": "frontier",
+        "type": "list",
+        "writers": [
+          "sf_stage_tree_frontier",
+          "sf_stage_reshape"
+        ],
+        "readers": [
+          "sf_stage_round_ask",
+          "sf_review_consensus"
+        ],
+        "description": "前置已定、本轮就能问的问题清单；空了即会话结束。",
+        "unknown_extensions": {}
+      }
+    ],
+    "context_boundaries": [
+      {
+        "target_id": "agent_host_router",
+        "inherits_parent_history": true,
+        "visible_skills": [
+          "skill_grilling"
+        ],
+        "injected_artifacts": [],
+        "unknown_extensions": {
+          "note": "压测在同一会话内逐轮推进，必须继承历史；grilling 未声明独立审校上下文。"
+        }
+      }
+    ]
+  },
+  "harness_policy_matrix": {
+    "tool_permissions": [],
+    "sandbox_policies": [],
+    "hooks": [],
+    "budget_and_recovery": {
+      "max_turns": 25,
+      "max_retries": 2,
+      "checkpoint_strategy": "per_subflow_end",
+      "fallback_behavior": "halt_and_report",
+      "unknown_extensions": {
+        "note": "SKILL.md 未声明任何预算或熔断，此处为扫描器保守默认值，非代码锚定。"
+      }
+    }
+  },
+  "harness_engineering": {
+    "overall_score": 20,
+    "qualified_count": 0,
+    "layers_inventory": {
+      "entry_specs": [],
+      "rules": [],
+      "skills": [
+        "SKILL.md"
+      ],
+      "hooks": [],
+      "evals": [],
+      "extended_docs": [],
+      "state_files": []
+    },
+    "instruction_specs": [
+      {
+        "id": "doc_SKILL_md",
+        "file_path": "SKILL.md",
+        "layer_kind": "skill_spec",
+        "line_count": 31,
+        "recommended_max_lines": 150,
+        "within_line_budget": true,
+        "has_mandatory_commands": false,
+        "has_must_never_pairs": false,
+        "points_instead_of_copying": true,
+        "provenance": "code_confirmed",
+        "unknown_extensions": {}
+      }
+    ],
+    "guardrail_tiers": {
+      "auto_allow": [],
+      "hitl_confirm": [
+        "sf_review_consensus"
+      ],
+      "hard_block": []
+    },
+    "conformity_rubric": [
+      {
+        "dimension": "docs_spec",
+        "label": "规范文档 (低熵与分层披露)",
+        "status": "partial",
+        "evidence": [
+          "SKILL.md (31 行)"
+        ],
+        "anti_patterns": [
+          "SKILL.md 缺少可执行的验证/构建命令",
+          "SKILL.md 缺少正面(MUST)与负面(NEVER/严禁)成对约束"
+        ],
+        "recommendation": "新增或精简根目录 AGENTS.md (<=150 行)，下沉细则至 .agent/rules/ 与 docs/agent/。"
+      },
+      {
+        "dimension": "deterministic_enforcement",
+        "label": "约束手段 (确定性优先)",
+        "status": "unqualified",
+        "evidence": [],
+        "anti_patterns": [
+          "未配置 .agent/hooks/、hooks/ 或 scripts/*guard* 确定性钩子",
+          "未发现 typecheck/lint 静态检查脚本或 Sandbox 声明"
+        ],
+        "recommendation": "用 typecheck/lint 与 .agent/hooks/ 硬门禁替代 Prompt 软叮嘱。"
+      },
+      {
+        "dimension": "completion_criteria",
+        "label": "完成标准 (验收闭环与熔断)",
+        "status": "partial",
+        "evidence": [
+          "SKILL.md 以「前沿清空」为可判定终点",
+          "共识确认门禁可拦截未确认就动手"
+        ],
+        "anti_patterns": [
+          "缺少可自动执行、退出码可判定的单测或回归 Eval 验收信号"
+        ],
+        "recommendation": "补全 test/verify 命令与连续失败熔断机制，禁止口头自证完成。"
+      },
+      {
+        "dimension": "long_task_management",
+        "label": "长任务管理 (上下文隔离与状态外置)",
+        "status": "partial",
+        "evidence": [
+          "context_boundaries=1, max_turns=25"
+        ],
+        "anti_patterns": [
+          "缺少 PROGRESS.md / manifest 等外部状态持久化载体"
+        ],
+        "recommendation": "配置 Subagent 隔离高噪操作，并将阶段进度写入 PROGRESS.md 或状态看板 JSON。"
+      },
+      {
+        "dimension": "evolution_mechanism",
+        "label": "演进方式 (错题沉淀为 Rule/Hook/Eval)",
+        "status": "unqualified",
+        "evidence": [],
+        "anti_patterns": [
+          "缺少回归用例集 (.agent/evals/ 或 evals/evals.json)",
+          "缺少把踩坑经验沉淀为 Rule/Hook 的机制"
+        ],
+        "recommendation": "每次 Agent 犯错后，应沉淀一条 .agent/rules/*、Hook 或 evals/evals.json 回归用例。"
+      }
+    ],
+    "unknown_extensions": {
+      "note": "评分由扫描器五维规则算出；本蓝图仅按 SKILL.md 正文补充流程建模，未抬高评分。"
+    }
+  },
+  "unknown_extensions": {
+    "parsed_by": "use-agent-studio",
+    "parse_passes": [
+      "parse-skills",
+      "parse-agents",
+      "parse-harness"
+    ],
+    "provenance_summary": "SKILL.md frontmatter 两项为 code_confirmed；流程拓扑全部按正文归纳，标 ai_inferred。"
+  }
+}
